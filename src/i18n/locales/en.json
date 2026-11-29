@@ -4709,5 +4709,7 @@
  "Coin des curieux : maths & algorithmes": "Curious corner: maths & algorithms",
  "Probabilités, suites et algorithmes pour aller plus loin": "Probability, sequences and algorithms to go further",
  "Atelier Modélisation 3D": "3D Modelling Workshop",
- "Partage de scènes 3D et de visualisations": "Sharing 3D scenes and visualisations"
+ "Partage de scènes 3D et de visualisations": "Sharing 3D scenes and visualisations",
+ "Cet appareil n’a pas d’accélération graphique : la 3D peut ralentir la page. Elle se lance seulement si tu le demandes.": "This device has no graphics acceleration: 3D may slow the page down. It only starts if you ask for it.",
+ "Afficher la scène 3D": "Show the 3D scene"
 }
