@@ -531,7 +531,7 @@ export const MockExamView: React.FC<MockExamViewProps> = ({
             {!profile ? (
               <div className="space-y-3 py-2">
                 <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                  Vous pouvez passer toutes les épreuves en mode exploration. Connectez-vous avec Google pour archiver vos notes sur 20, gagner jusqu’à 300 XP par copie et débloquer le badge Lauréat d’examen blanc.
+                  Tu peux passer toutes les épreuves sans compte. Connecte-toi avec Google pour garder tes notes sur 20, gagner jusqu’à 300 XP par copie et débloquer le badge Lauréat d’examen blanc.
                 </p>
                 <button
                   type="button"

@@ -1363,9 +1363,9 @@ export const SEED_ROOMS = [
   },
   {
     slug: 'labo-prediction',
-    name: 'Atelier Prédiction & Algo',
+    name: 'Coin des curieux : maths & algorithmes',
     gradeLevel: 'terminale',
-    topic: 'Modèles bayésiens, EWMA et descente de gradient',
+    topic: 'Probabilités, suites et algorithmes pour aller plus loin',
   },
 ];
 

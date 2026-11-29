@@ -353,7 +353,7 @@ export const LiveDuelView: React.FC<LiveDuelViewProps> = ({
             Créer un duel ou mini-tournoi
           </h2>
           <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            Score pondéré par la rapidité (25 s par question), jusqu’à 6 joueurs en temps réel.
+            Plus tu réponds vite, plus tu marques (25 s par question). Jusqu’à 6 joueurs en direct.
           </p>
         </div>
 

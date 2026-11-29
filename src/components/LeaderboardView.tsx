@@ -134,7 +134,7 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
               ? 'Plan de révision personnalisé'
               : activeSubView === 'mistakes'
                 ? 'Carnet d’erreurs — Mes pièges à éviter'
-                : 'Classement, récompenses & prédiction'}
+                : 'Classement et badges'}
           </h1>
         </div>
 
@@ -343,7 +343,7 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
             </h2>
             {badges.length === 0 ? (
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Connectez-vous pour suivre le déblocage de vos 18 badges d’excellence en temps réel.
+                Connecte-toi (15 ans et plus) pour débloquer les 18 badges de ton compte.
               </p>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

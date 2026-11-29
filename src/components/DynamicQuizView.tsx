@@ -55,6 +55,8 @@ interface DynamicQuizViewProps {
   onSignIn: () => Promise<boolean>;
   apiFetch: (url: string, options?: RequestInit) => Promise<Response>;
   onXpSynced: (newTotalXp: number, newBadges: BadgeItem[]) => void;
+  /** Sans compte : XP comptées dans la progression de l'appareil (audit 4.4) */
+  onLocalXp?: (xp: number, correct: boolean) => void;
   onPrintDocument?: (doc: PrintableDocument) => void;
   onMistakeRecorded?: (mistake: MistakeItem) => void;
 }
@@ -96,7 +98,7 @@ const MODE_META: Array<{ id: QuizMode; label: string }> = [
 ];
 
 const ORIGIN_LABELS: Record<PublicQuizQuestion['origin'], string> = {
-  parametric: 'Données générées dynamiquement',
+  parametric: 'Valeurs nouvelles à chaque quiz',
   formula_synthesis: 'Synthèse de formule',
   chapter_exercise: 'Exercice du chapitre',
 };
@@ -111,6 +113,7 @@ export const DynamicQuizView: React.FC<DynamicQuizViewProps> = ({
   onSignIn,
   apiFetch,
   onXpSynced,
+  onLocalXp,
   onPrintDocument,
   onMistakeRecorded,
 }) => {
@@ -346,6 +349,7 @@ export const DynamicQuizView: React.FC<DynamicQuizViewProps> = ({
         setStreak(data.currentStreak ?? 0);
         setBestStreak((b) => Math.max(b, data.currentStreak ?? 0));
         setSessionXp((xp) => xp + (data.xpBreakdown?.totalXp ?? 0));
+        if (!data.persisted) onLocalXp?.(data.xpBreakdown?.totalXp ?? 0, Boolean(data.isCorrect));
 
         if (!data.isCorrect && onMistakeRecorded) {
           onMistakeRecorded({
@@ -402,6 +406,7 @@ export const DynamicQuizView: React.FC<DynamicQuizViewProps> = ({
         setStreak(evalRes.nextStreak);
         setBestStreak((b) => Math.max(b, evalRes.nextStreak));
         setSessionXp((xp) => xp + evalRes.xpBreakdown.totalXp);
+        onLocalXp?.(evalRes.xpBreakdown.totalXp, evalRes.isCorrect);
 
         if (!evalRes.isCorrect && onMistakeRecorded) {
           onMistakeRecorded({
@@ -467,14 +472,14 @@ export const DynamicQuizView: React.FC<DynamicQuizViewProps> = ({
               ? 'Épreuves blanches chronométrées · Note sur 20, Mention officielle & bilan par matière'
               : workspaceMode === 'grand_oral'
                 ? 'Lycée (1ʳᵉ & Terminale) · Simulateur 10 + 10 min, grille officielle /20 & spécialités NSI / SES'
-                : 'Générateur paramétrique · Rétroaction immédiate & calcul automatique d’XP'}
+                : 'Des questions nouvelles à chaque quiz · correction immédiate · des XP à gagner'}
           </div>
           <h1 className="mt-1 text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
             {workspaceMode === 'exam'
               ? 'Examens blancs (Brevet & Bac)'
               : workspaceMode === 'grand_oral'
                 ? 'Grand Oral & Spécialités (NSI · SES)'
-                : 'Quiz dynamiques sur mesure'}
+                : 'Ton quiz sur mesure'}
           </h1>
         </div>
 
@@ -555,8 +560,8 @@ export const DynamicQuizView: React.FC<DynamicQuizViewProps> = ({
                 <div>
                   <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
                     {selectedIds.length > 1
-                      ? `1. Sélectionnez vos chapitres sources (${selectedIds.length} sélectionnés)`
-                      : `1. Sélectionnez vos chapitres sources (${selectedIds.length} sélectionné)`}
+                      ? `1. Choisis tes chapitres (${selectedIds.length} sélectionnés)`
+                      : `1. Choisis tes chapitres (${selectedIds.length} sélectionné)`}
                   </h2>
                   <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                     Les questions, valeurs numériques et formules sont générées dynamiquement à partir des chapitres cochés.
@@ -714,7 +719,7 @@ export const DynamicQuizView: React.FC<DynamicQuizViewProps> = ({
           <div className="lg:col-span-4 space-y-4">
             <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-5">
               <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
-                2. Paramètres du quiz dynamique
+                2. Règle ton quiz
               </h2>
 
               {/* Nombre de questions */}
@@ -796,7 +801,7 @@ export const DynamicQuizView: React.FC<DynamicQuizViewProps> = ({
                   <span className="font-mono tabular-nums">jusqu’à +{estimatedMaxXp} XP</span>
                 </div>
                 <div className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-                  Inclut les bonus automatiques de série (+10 XP/combo), de rapidité (+10 XP &lt; 15 s) et de complétion (+50 à +100 XP).
+                  Bonus : +10 XP par bonne réponse d’affilée, +10 XP si tu réponds en moins de 15 s, et +50 à +100 XP en fin de quiz.
                 </div>
               </div>
 
@@ -814,13 +819,13 @@ export const DynamicQuizView: React.FC<DynamicQuizViewProps> = ({
               >
                 <Sparkles className="w-4 h-4" />
                 <span>
-                  {loadingGen ? 'Génération en cours...' : 'Générer le quiz dynamique'}
+                  {loadingGen ? 'Génération en cours...' : 'Lancer le quiz'}
                 </span>
               </button>
 
               {!profile && backendAvailable && (
                 <p className="text-[11px] text-center text-slate-500 dark:text-slate-400">
-                  Connectez-vous avec Google pour créditer automatiquement les XP gagnés dans votre profil et le classement.
+                  Tes XP sont gardés sur cet appareil. Avec un compte Google (15 ans et plus), les prochains sont aussi enregistrés en ligne et comptent pour le classement.
                 </p>
               )}
             </div>

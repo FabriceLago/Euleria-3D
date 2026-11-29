@@ -220,7 +220,7 @@ export const StudyPlanView: React.FC<StudyPlanViewProps> = ({
             <strong className="text-slate-900 dark:text-white">
               {gradeLabelMap.get(activePlan.gradeLevel) || activePlan.gradeLevel}
             </strong>
-            . Connectez-vous pour activer votre suivi hebdomadaire, vos fiches à revoir et vos priorités d’examen.
+            . Connecte-toi pour activer ton suivi de la semaine, tes fiches à revoir et tes priorités d’examen.
           </p>
           <button
             type="button"
@@ -292,7 +292,7 @@ export const StudyPlanView: React.FC<StudyPlanViewProps> = ({
               <span className="text-xs text-slate-500 dark:text-slate-400">
                 {goalPct >= 100
                   ? 'Objectif hebdomadaire atteint — excellent rythme.'
-                  : `Encore ${Math.max(0, activePlan.weeklyXpGoal - activePlan.weeklyXpEarned)} XP pour valider votre semaine.`}
+                  : `Encore ${Math.max(0, activePlan.weeklyXpGoal - activePlan.weeklyXpEarned)} XP pour valider ta semaine.`}
               </span>
 
               {profile && (
@@ -462,7 +462,7 @@ export const StudyPlanView: React.FC<StudyPlanViewProps> = ({
               <div className="flex items-start gap-2.5 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                 <span>
-                  Aucune carte en attente aujourd’hui. Ouvrez l’onglet Flashcards d’un chapitre pour enrichir votre mémoire à long terme.
+                  Aucune carte à revoir aujourd’hui. Ouvre l’onglet Flashcards d’un chapitre pour en ajouter.
                 </span>
               </div>
             ) : (
@@ -558,7 +558,7 @@ export const StudyPlanView: React.FC<StudyPlanViewProps> = ({
 
             <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
               <span className="text-xs text-slate-500 dark:text-slate-400">
-                Évaluez vos 6 matières en conditions réelles
+                Teste tes 6 matières en conditions d’examen
               </span>
               <button
                 type="button"

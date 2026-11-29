@@ -161,7 +161,7 @@ CREATE TABLE IF NOT EXISTS public.flashcard_reviews (
 INSERT INTO public.study_rooms (slug, name, grade_level, topic) VALUES
   ('entraide-college', 'Entraide Collège (6e - 3e)', 'Collège', 'Fractions, géométrie, Brevet, SVT & Histoire-Géo'),
   ('entraide-lycee', 'Entraide Lycée (2nde - Term)', 'Lycée', 'Fonctions, dérivées, Physique-Chimie, Philo & Bac'),
-  ('atelier-3d', 'Atelier Modélisation 3D', 'Tous niveaux', 'Partage de scènes WebGL et visualisations scientifiques')
+  ('atelier-3d', 'Atelier Modélisation 3D', 'Tous niveaux', 'Partage de scènes 3D et de visualisations')
 ON CONFLICT (slug) DO NOTHING;
 
 -- 3. Classement public : opt-in explicite, sous pseudonyme tiré au sort (public mineur).
