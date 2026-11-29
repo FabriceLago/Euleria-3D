@@ -740,7 +740,7 @@ const PlatformShell: React.FC = () => {
       )}
 
       {/* Bandeau rapide de personnalisation & niveau sous le header */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-4 flex items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-xs text-slate-500 dark:text-slate-400">
         {profile ? (
           <ProgressStrip
             xp={profile.xp}
