@@ -10,11 +10,11 @@ interface ProgressStripProps {
   badgesTotal: number;
   /** Sans compte : rappel que tout reste sur l'appareil */
   deviceOnly: boolean;
-  /** Badge(s) débloqué(s) à l'instant, annoncé(s) quelques secondes */
-  newBadge: string | null;
+  /** Message annoncé quelques secondes (badge débloqué, progression transférée), déjà traduit */
+  announce: string | null;
 }
 
-export const ProgressStrip: React.FC<ProgressStripProps> = ({ xp, streak, badgesEarned, badgesTotal, deviceOnly, newBadge }) => {
+export const ProgressStrip: React.FC<ProgressStripProps> = ({ xp, streak, badgesEarned, badgesTotal, deviceOnly, announce }) => {
   const { t } = useI18n();
   const pill = 'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-semibold';
   return (
@@ -33,7 +33,7 @@ export const ProgressStrip: React.FC<ProgressStripProps> = ({ xp, streak, badges
       </span>
       {deviceOnly && <span className="text-slate-500 dark:text-slate-400">{t('Gardé sur cet appareil')}</span>}
       <span aria-live="polite" className="font-semibold text-emerald-700 dark:text-emerald-300">
-        {newBadge ? t('Nouveau badge : {name} !', { name: newBadge }) : ''}
+        {announce ?? ''}
       </span>
     </div>
   );

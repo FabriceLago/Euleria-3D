@@ -25,6 +25,7 @@ import { renderAppHtml, renderSitemap, seoForPath } from './src/lib/seoPages.ts'
 import {
   assertValidChapterCardKey,
   awardDynamicQuizXp,
+  importGuestXp,
   createChatMessage,
   getChapterExercisesForGenerator,
   getChapterFlashcardsAndSheet,
@@ -64,6 +65,7 @@ import {
 } from './src/services/flashcardEngine.ts';
 import type { ChapterItem, GradeLevel, SubjectId } from './src/types/learning.ts';
 import { validateMissionCompletion } from './src/missions/serverValidation.ts';
+import { guestImportXp } from './src/lib/guestProgress.ts';
 import { parseLang, reverseDict, translateDeep, type Dict, type Lang } from './src/i18n/core.ts';
 import enDict from './src/i18n/locales/en.json' with { type: 'json' };
 import nlDict from './src/i18n/locales/nl.json' with { type: 'json' };
@@ -1053,6 +1055,27 @@ async function startServer() {
       const awarded = await awardDynamicQuizXp(user.id, xpEarned);
       broadcastEvent('leaderboard:updated', { leaderboard: await getLeaderboard(25) });
       return res.json({ xpEarned, userXp: awarded.userXp, newlyUnlockedBadges: awarded.newlyUnlockedBadges });
+    } catch (error: unknown) {
+      sendRouteError(res, error, 'Erreur serveur');
+    }
+  });
+
+  // Progression gagnée sans compte, reprise à la première connexion (plafonnée, une seule fois : compte à 0 XP)
+  app.post('/api/me/import-guest', preferencesLimiter, requireAuth, async (req: AuthRequest, res) => {
+    try {
+      if (!req.user) return res.status(401).json({ error: 'Utilisateur non authentifié.' });
+      const xp = guestImportXp(req.body?.xp);
+      if (xp === null) return res.status(400).json({ error: 'Progression invalide.' });
+      const user = await getOrCreateUser(
+        req.user.uid,
+        req.user.email || `${req.user.uid}@euleria.local`,
+        req.user.name,
+        req.user.picture
+      );
+      const imported = await importGuestXp(user.id, xp);
+      if (!imported) return res.status(409).json({ error: 'Ce compte a déjà une progression.' });
+      broadcastEvent('leaderboard:updated', { leaderboard: await getLeaderboard(25) });
+      return res.json({ xpEarned: xp, userXp: imported.userXp, newlyUnlockedBadges: imported.newlyUnlockedBadges });
     } catch (error: unknown) {
       sendRouteError(res, error, 'Erreur serveur');
     }

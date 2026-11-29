@@ -15,6 +15,7 @@ import { seoForPath } from './lib/seoPages.ts';
 import {
   GUEST_BADGES,
   awardGuest,
+  EMPTY_GUEST_PROGRESS,
   currentStreak,
   dayKey,
   loadGuestProgress,
@@ -154,6 +155,7 @@ const PlatformShell: React.FC = () => {
     return () => window.clearTimeout(timer);
   }, [newBadgeLabel]);
 
+
   // Carnet d'erreurs local (complète l'historique Cloud SQL pour les quiz et invités)
   const [sessionMistakes, setSessionMistakes] = useState<MistakeItem[]>([]);
 
@@ -174,6 +176,38 @@ const PlatformShell: React.FC = () => {
   >([]);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [backendAvailable, setBackendAvailable] = useState<boolean>(true);
+
+  // À la connexion : la progression gagnée sans compte passe sur le compte (serveur : plafonnée, une seule fois)
+  const [importNotice, setImportNotice] = useState<string | null>(null);
+  const importTriedRef = useRef(false);
+  useEffect(() => {
+    if (!profile || !backendAvailable || importTriedRef.current) return;
+    const local = loadGuestProgress();
+    if (local.xp <= 0) return;
+    importTriedRef.current = true;
+    (async () => {
+      try {
+        const res = await apiFetch('/api/me/import-guest', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ xp: local.xp }),
+        });
+        if (!res.ok) return; // 409 : compte déjà avancé, la progression locale reste sur l'appareil
+        const data = await res.json();
+        saveGuestProgress({ ...EMPTY_GUEST_PROGRESS });
+        setGuestProgress({ ...EMPTY_GUEST_PROGRESS });
+        if (typeof data.userXp === 'number') applyXpAndBadges(data.userXp, data.newlyUnlockedBadges ?? []);
+        setImportNotice(t('Ta progression sans compte ({xp} XP) est maintenant sur ton compte.', { xp: data.xpEarned }));
+      } catch {
+        importTriedRef.current = false; // hors ligne : nouvel essai au prochain retour du serveur
+      }
+    })();
+  }, [profile, backendAvailable, apiFetch, applyXpAndBadges, t]);
+  useEffect(() => {
+    if (!importNotice) return;
+    const timer = window.setTimeout(() => setImportNotice(null), 8000);
+    return () => window.clearTimeout(timer);
+  }, [importNotice]);
   const [loadingCurriculum, setLoadingCurriculum] = useState<boolean>(true);
 
   const wsRef = useRef<WebSocket | null>(null);
@@ -714,7 +748,7 @@ const PlatformShell: React.FC = () => {
             badgesEarned={badges.filter((b) => b.earned).length}
             badgesTotal={badges.length}
             deviceOnly={false}
-            newBadge={null}
+            announce={importNotice}
           />
         ) : (
           <ProgressStrip
@@ -723,7 +757,7 @@ const PlatformShell: React.FC = () => {
             badgesEarned={guestProgress.badges.length}
             badgesTotal={GUEST_BADGES.length}
             deviceOnly
-            newBadge={newBadgeLabel}
+            announce={newBadgeLabel ? t('Nouveau badge : {name} !', { name: newBadgeLabel }) : null}
           />
         )}
         <div className="flex items-center gap-4 shrink-0">
