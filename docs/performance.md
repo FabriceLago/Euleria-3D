@@ -20,7 +20,7 @@ Chargement à froid (sans cache ni service worker), mobile 412 × 823, réseau �
 | Page | Mobile (Moto G Power, 4G lente) | Bureau | Accessibilité · Bonnes pratiques · SEO |
 |---|---|---|---|
 | Accueil `/` | **95** | **99** | 100 · 100 · 100 |
-| Chapitre `/cours/maths/6e/6e-fractions-partage` | **98** | 63 → correction ci-dessous | 100 · 100 · 100 |
+| Chapitre `/cours/maths/6e/6e-fractions-partage` | **99** (98 avant correction) | **99** (63 avant correction) | 100 · 100 · 100 |
 
 Objectif de l'audit (mobile ≥ 80) atteint sur les deux pages.
 
@@ -29,7 +29,8 @@ mesure de Google n'ont pas de carte graphique (rendu « logiciel », SwiftShader
 dessin par le processeur, d'où 2,2 s de blocage. Un vrai PC sans accélération graphique (ancien poste, machine virtuelle,
 accélération désactivée) subit la même chose. Correction : sans accélération graphique, la scène ne démarre plus seule —
 une carte « Afficher la scène 3D » la lance à la demande (`src/components/Viewport3D.tsx`). Avec une carte graphique,
-rien ne change. À re-mesurer après mise en ligne.
+rien ne change. Re-mesuré après mise en ligne (29/11/2026, 12:44) : bureau 63 → **99** (blocage 2 170 ms → 0 ms),
+mobile **99**.
 
 ## Corrections
 
