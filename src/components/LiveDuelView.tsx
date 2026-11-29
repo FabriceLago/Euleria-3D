@@ -322,7 +322,7 @@ export const LiveDuelView: React.FC<LiveDuelViewProps> = ({
                       {idx + 1}. {p.displayName}
                       {p.isHost ? ' · Hôte' : ''}
                     </div>
-                    <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                    <div className="text-xs text-slate-500 dark:text-slate-400">
                       {activeDuel.status === 'active' && p.answeredCurrent ? (
                         <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400">
                           <CheckCircle2 className="w-3 h-3" /> Répondu

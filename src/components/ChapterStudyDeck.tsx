@@ -308,14 +308,14 @@ export const ChapterStudyDeck: React.FC<ChapterStudyDeckProps> = ({
             <Layers className="w-3.5 h-3.5" />
             <span>Flashcards</span>
             {flashcards.length > 0 && (
-              <span className="font-mono tabular-nums text-[11px]">
+              <span className="font-mono tabular-nums text-xs">
                 {masteredCount}/{flashcards.length}
               </span>
             )}
           </button>
         </div>
 
-        <span className="text-xs font-mono tabular-nums text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-md max-w-full truncate">
+        <span className="text-xs font-code tabular-nums text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-md max-w-full truncate">
           {chapter.formulaDisplay}
         </span>
       </div>
@@ -324,7 +324,7 @@ export const ChapterStudyDeck: React.FC<ChapterStudyDeckProps> = ({
       {activeTab === 'course' && (
         <div className="space-y-2.5">
           <div className="text-xs text-slate-500 dark:text-slate-400">
-            Fondements théoriques · {chapter.gradeLevel}
+            Le cours · {chapter.gradeLevel}
           </div>
           <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-300">
             {chapter.theoryContent}
@@ -394,7 +394,7 @@ export const ChapterStudyDeck: React.FC<ChapterStudyDeckProps> = ({
                 <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
                   {studySheet.summary}
                 </p>
-                <div className="pt-2 border-t border-slate-200/70 dark:border-slate-700/70 text-xs font-mono text-slate-800 dark:text-slate-200">
+                <div className="pt-2 border-t border-slate-200/70 dark:border-slate-700/70 text-xs font-code text-slate-800 dark:text-slate-200">
                   Formule / Règle clé : {studySheet.formulaDisplay}
                 </div>
               </div>
@@ -619,7 +619,7 @@ export const ChapterStudyDeck: React.FC<ChapterStudyDeckProps> = ({
                               className={`px-3 py-2 rounded-lg border text-center transition-colors disabled:opacity-50 cursor-pointer ${btn.toneClass}`}
                             >
                               <div className="text-xs font-semibold">{btn.label}</div>
-                              <div className="text-[11px] font-mono tabular-nums opacity-80 mt-0.5">
+                              <div className="text-xs font-mono tabular-nums opacity-80 mt-0.5">
                                 {formatIntervalLabel(preview.intervalDays)}
                               </div>
                             </button>

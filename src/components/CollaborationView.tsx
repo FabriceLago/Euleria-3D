@@ -321,7 +321,7 @@ export const CollaborationView: React.FC<CollaborationViewProps> = ({
               <Swords className="w-3.5 h-3.5" />
               <span>Duels & Tournois Live</span>
               {duelLobby.length > 0 && (
-                <span className="font-mono tabular-nums text-[11px] text-indigo-600 dark:text-indigo-400">
+                <span className="font-mono tabular-nums text-xs text-indigo-600 dark:text-indigo-400">
                   ({duelLobby.length})
                 </span>
               )}
@@ -435,7 +435,7 @@ export const CollaborationView: React.FC<CollaborationViewProps> = ({
                     key={msg.id}
                     className={`flex flex-col ${isMine ? 'items-end' : 'items-start'}`}
                   >
-                    <div className="text-[11px] text-slate-500 dark:text-slate-400 mb-1">
+                    <div className="text-xs text-slate-500 dark:text-slate-400 mb-1">
                       <span className="font-semibold text-slate-700 dark:text-slate-200">
                         {msg.authorName}
                       </span>{' '}
@@ -487,7 +487,7 @@ export const CollaborationView: React.FC<CollaborationViewProps> = ({
                       )}
                     </div>
                     {!isMine && profile && (
-                      <div className="mt-1 flex items-center gap-3 text-[11px] text-slate-500 dark:text-slate-400">
+                      <div className="mt-1 flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
                         <button
                           type="button"
                           onClick={() => hideLocally(msg.id)}
