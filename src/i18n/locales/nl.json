@@ -4711,5 +4711,8 @@
  "Atelier Modélisation 3D": "Workshop 3D-modellering",
  "Partage de scènes 3D et de visualisations": "3D-scènes en visualisaties delen",
  "Cet appareil n’a pas d’accélération graphique : la 3D peut ralentir la page. Elle se lance seulement si tu le demandes.": "Dit toestel heeft geen grafische versnelling: 3D kan de pagina vertragen. Het start alleen als je erom vraagt.",
- "Afficher la scène 3D": "3D-scène tonen"
+ "Afficher la scène 3D": "3D-scène tonen",
+ "Ta progression sans compte ({xp} XP) est maintenant sur ton compte.": "Je voortgang zonder account ({xp} XP) staat nu op je account.",
+ "Progression invalide.": "Ongeldige voortgang.",
+ "Ce compte a déjà une progression.": "Dit account heeft al voortgang."
 }

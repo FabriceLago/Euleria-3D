@@ -90,6 +90,16 @@ export function parseGuestProgress(raw: unknown): GuestProgress {
   };
 }
 
+/**
+ * Transfert vers le compte à la connexion : les XP sans compte ne sont pas vérifiables (stockage local modifiable),
+ * d'où un plafond et un transfert unique (compte encore à 0 XP, contrôlé côté serveur).
+ */
+export const GUEST_IMPORT_MAX_XP = 1000;
+export function guestImportXp(raw: unknown): number | null {
+  if (typeof raw !== 'number' || !Number.isFinite(raw) || raw < 1) return null;
+  return Math.min(GUEST_IMPORT_MAX_XP, Math.floor(raw));
+}
+
 export const GUEST_PROGRESS_KEY = 'euleria:progression';
 
 export function loadGuestProgress(): GuestProgress {

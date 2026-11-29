@@ -746,6 +746,18 @@ export async function awardDynamicQuizXp(userId: number, xpEarned: number) {
   }
 }
 
+/** Progression sans compte reprise à la connexion : une seule fois, et seulement sur un compte encore à 0 XP. */
+export async function importGuestXp(userId: number, xp: number) {
+  // Condition dans la requête elle-même : deux onglets qui transfèrent en même temps n'additionnent pas
+  const updated = await db
+    .update(users)
+    .set({ xp, lastActiveAt: new Date() })
+    .where(and(eq(users.id, userId), eq(users.xp, 0)))
+    .returning({ xp: users.xp });
+  if (updated.length === 0) return null;
+  return { userXp: updated[0].xp, newlyUnlockedBadges: await evaluateAndAwardBadges(userId) };
+}
+
 export async function recordExamSession(params: {
   userId: number;
   examSlug: string;

@@ -1,6 +1,6 @@
 // Progression sans compte (audit 4.4) : npx tsx scripts/guestProgress.check.ts
 import assert from 'node:assert';
-import { EMPTY_GUEST_PROGRESS, awardGuest, currentStreak, dayKey, parseGuestProgress } from '../src/lib/guestProgress.ts';
+import { EMPTY_GUEST_PROGRESS, GUEST_IMPORT_MAX_XP, awardGuest, currentStreak, dayKey, guestImportXp, parseGuestProgress } from '../src/lib/guestProgress.ts';
 
 // Jours d'affilée : aujourd'hui ou hier compte, un trou casse la série, le passage de mois/année aussi
 assert.equal(currentStreak(['2026-11-27', '2026-11-28', '2026-11-29'], '2026-11-29'), 3);
@@ -30,4 +30,10 @@ assert.deepEqual(parseGuestProgress(null), EMPTY_GUEST_PROGRESS);
 assert.deepEqual(parseGuestProgress({ v: 2, xp: 10 }), EMPTY_GUEST_PROGRESS, 'version inconnue');
 const p = parseGuestProgress({ v: 1, xp: -3, correct: 'x', missions: 2.7, days: ['2026-11-29', 'nope', 3], badges: ['cent-xp', 'inventé', '<script>'] });
 assert.deepEqual(p, { v: 1, xp: 0, correct: 0, missions: 2, days: ['2026-11-29'], badges: ['cent-xp'] });
+
+// Transfert vers le compte : plafonné, refusé si absurde
+assert.equal(guestImportXp(130), 130);
+assert.equal(guestImportXp(99999), GUEST_IMPORT_MAX_XP, 'plafond');
+assert.equal(guestImportXp(12.9), 12);
+for (const bad of [0, -5, NaN, Infinity, '500', null, undefined]) assert.equal(guestImportXp(bad), null, String(bad));
 console.log('guestProgress OK');
