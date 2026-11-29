@@ -21,6 +21,7 @@ import {
 } from './src/db/users.ts';
 import { hasMinimumAge, MIN_ACCOUNT_AGE } from './src/db/age.ts';
 import { APP_ROUTE_PATTERN } from './src/lib/routes.ts';
+import { renderAppHtml, renderSitemap, seoForPath } from './src/lib/seoPages.ts';
 import {
   assertValidChapterCardKey,
   awardDynamicQuizXp,
@@ -1825,9 +1826,20 @@ async function startServer() {
     app.get('/', (_req, res) => {
       res.sendFile(path.join(DIST_DIR, 'accueil.html'));
     });
-    // Adresses de l'app (/cours/…, /quiz…) : même page, l'app lit l'adresse. Toute autre page est une vraie 404
-    app.get(APP_ROUTE_PATTERN, (_req, res) => {
-      res.sendFile(path.join(DIST_DIR, 'index.html'));
+    // Adresse publique du site : le futur domaine dès qu'il est déclaré, sinon celui de la requête
+    const siteOrigin = (req: express.Request) => (CANONICAL_HOST ? `https://${CANONICAL_HOST}` : `${req.protocol}://${req.get('host')}`);
+    let appTemplate: string | null = null; // index.html du build, lu une fois
+    // Plan du site pour les moteurs de recherche (audit 5.2) : accueil, matières/classes, 126 chapitres, pages légales
+    app.get('/sitemap.xml', (req, res) => {
+      res.type('application/xml').send(renderSitemap(siteOrigin(req)));
+    });
+    // Adresses de l'app (/cours/…, /quiz…) : même appli, mais chaque page arrive avec son titre, sa description,
+    // son adresse canonique et son contenu lisible sans JavaScript (audit 5.1, 5.3). Chapitre inconnu : vraie 404
+    app.get(APP_ROUTE_PATTERN, (req, res) => {
+      const page = seoForPath(req.path);
+      if (!page || page.status === 404) return res.status(404).sendFile(path.join(DIST_DIR, '404.html'));
+      appTemplate ??= fs.readFileSync(path.join(DIST_DIR, 'index.html'), 'utf8');
+      res.type('html').send(renderAppHtml(appTemplate, page, siteOrigin(req)));
     });
     app.use((_req, res) => {
       res.status(404).sendFile(path.join(DIST_DIR, '404.html'));

@@ -11,6 +11,7 @@ import { OfflineIndicator, PWAInstallButton } from './components/PWAInstallPromp
 import { PrintDocumentPortal, type PrintableDocument } from './utils/printExport.tsx';
 import { apiUrl, wsUrl } from './lib/api.ts';
 import { parsePath, toPath, type RouteState } from './lib/routes.ts';
+import { seoForPath } from './lib/seoPages.ts';
 import {
   GUEST_BADGES,
   awardGuest,
@@ -490,6 +491,9 @@ const PlatformShell: React.FC = () => {
         ? { section: 'curriculum', subject: selectedSubject, grade: selectedGrade, chapterSlug: selectedChapter?.slug }
         : { section: activeSection };
     const path = toPath(target);
+    // Titre de l'onglet = celui envoyé par le serveur pour cette adresse (audit 5.3)
+    const seoTitle = seoForPath(path)?.title;
+    if (seoTitle) document.title = seoTitle;
     if (path === window.location.pathname) return;
     const current = parsePath(window.location.pathname);
     const isNewPage = current?.section !== target.section || (current?.chapterSlug ?? null) !== (target.chapterSlug ?? null);

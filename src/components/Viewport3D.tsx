@@ -43,7 +43,7 @@ export const Viewport3D: React.FC<Props> = (props) => {
   }, [near]);
 
   const placeholder = (
-    <div ref={holderRef} className={`${frame} ${height} flex items-center justify-center text-sm text-slate-500 dark:text-slate-400`}>
+    <div ref={holderRef} className={`${frame} ${height} flex items-center justify-center text-sm text-slate-600 dark:text-slate-300`}>
       Chargement de la scène 3D…
     </div>
   );
