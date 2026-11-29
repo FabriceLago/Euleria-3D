@@ -64,6 +64,8 @@ interface ChapterWorkspaceProps {
   backendAvailable?: boolean;
   signingIn?: boolean;
   onRequireSignIn: () => Promise<boolean>;
+  /** Sans compte : XP et bonne réponse comptées dans la progression de l'appareil (audit 4.4) */
+  onLocalXp?: (xp: number, correct: boolean) => void;
   apiFetch: (url: string, options?: RequestInit) => Promise<Response>;
   onAttemptRecorded: (
     prog: ChapterProgress,
@@ -103,6 +105,7 @@ export const ChapterWorkspace: React.FC<ChapterWorkspaceProps> = ({
   backendAvailable = true,
   signingIn = false,
   onRequireSignIn,
+  onLocalXp,
   apiFetch,
   onAttemptRecorded,
   onLaunchDynamicQuiz,
@@ -185,9 +188,9 @@ export const ChapterWorkspace: React.FC<ChapterWorkspaceProps> = ({
     setSubmitError(null);
     const responseTimeMs = Math.round(performance.now() - startTimeRef.current);
 
-    // Mode autonome (hébergement statique sans backend Cloud Run relié) :
-    // Évaluation réelle des exercices + moteur prédictif BKT/EWMA dans le navigateur.
-    if (!backendAvailable) {
+    // Correction dans le navigateur : sans compte (le contenu reste utilisable sans compte, moins de 15 ans compris)
+    // ou serveur injoignable. Seule la sauvegarde sur le serveur demande un compte.
+    if (!backendAvailable || !isAuthenticated) {
       const seedChap = ALL_SEED_CHAPTERS.find((c) => c.slug === activeChapter.slug);
       const seedEx = seedChap?.exercises.find((ex) => ex.orderIndex === activeExercise.orderIndex);
       if (seedEx) {
@@ -241,6 +244,7 @@ export const ChapterWorkspace: React.FC<ChapterWorkspaceProps> = ({
           xpEarned: isCorrect ? seedEx.xpValue : 0,
           prediction,
         });
+        onLocalXp?.(isCorrect ? seedEx.xpValue : 0, isCorrect);
         if (!isCorrect && onMistakeRecorded) {
           onMistakeRecorded({
             key: `ex-${activeExercise.id}`,
@@ -266,14 +270,6 @@ export const ChapterWorkspace: React.FC<ChapterWorkspaceProps> = ({
       }
       setSubmitting(false);
       return;
-    }
-
-    if (!isAuthenticated) {
-      const signedIn = await onRequireSignIn();
-      if (!signedIn) {
-        setSubmitting(false);
-        return;
-      }
     }
 
     try {
@@ -548,7 +544,7 @@ export const ChapterWorkspace: React.FC<ChapterWorkspaceProps> = ({
               {feedback?.prediction?.recommendedAction ||
                 (isAuthenticated
                   ? 'Calculé en temps réel à partir de vos réponses et de votre temps de résolution.'
-                  : 'Connectez-vous pour enregistrer votre progression.')}
+                  : 'Connecte-toi pour enregistrer ta progression en ligne.')}
             </p>
             <div className="mt-3 grid grid-cols-3 gap-2 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs">
               <div>
@@ -735,7 +731,7 @@ export const ChapterWorkspace: React.FC<ChapterWorkspaceProps> = ({
                   className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <Sparkles className="w-3.5 h-3.5" />
-                  <span>Générer un quiz dynamique</span>
+                  <span>Créer un quiz sur ce chapitre</span>
                 </button>
               </div>
             )}

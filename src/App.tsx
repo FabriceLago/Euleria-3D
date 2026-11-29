@@ -12,6 +12,17 @@ import { PrintDocumentPortal, type PrintableDocument } from './utils/printExport
 import { apiUrl, wsUrl } from './lib/api.ts';
 import { parsePath, toPath, type RouteState } from './lib/routes.ts';
 import {
+  GUEST_BADGES,
+  awardGuest,
+  currentStreak,
+  dayKey,
+  loadGuestProgress,
+  saveGuestProgress,
+  type GuestProgress,
+} from './lib/guestProgress.ts';
+import { missionXp } from './missions/runner.ts';
+import { ProgressStrip } from './components/ProgressStrip.tsx';
+import {
   fetchSupabaseLeaderboard,
   fetchSupabaseRoomsAndMessages,
   isSupabaseConfigured,
@@ -126,6 +137,21 @@ const PlatformShell: React.FC = () => {
 
   // Impression PDF propre (iframe-safe via PrintDocumentPortal)
   const [printableDoc, setPrintableDoc] = useState<PrintableDocument | null>(null);
+
+  // Progression sans compte (audit 4.4) : XP, jours de suite et badges gardés dans ce navigateur uniquement
+  const [guestProgress, setGuestProgress] = useState<GuestProgress>(loadGuestProgress);
+  const [newBadgeLabel, setNewBadgeLabel] = useState<string | null>(null);
+  const awardLocal = useCallback((event: { xp: number; correct?: boolean; mission?: boolean }) => {
+    const { state, newBadges } = awardGuest(loadGuestProgress(), event, dayKey(new Date())); // relu : autre onglet ouvert
+    saveGuestProgress(state);
+    setGuestProgress(state);
+    if (newBadges.length > 0) setNewBadgeLabel(newBadges.map((b) => t(b.label)).join(', '));
+  }, [t]);
+  useEffect(() => {
+    if (!newBadgeLabel) return;
+    const timer = window.setTimeout(() => setNewBadgeLabel(null), 6000);
+    return () => window.clearTimeout(timer);
+  }, [newBadgeLabel]);
 
   // Carnet d'erreurs local (complète l'historique Cloud SQL pour les quiz et invités)
   const [sessionMistakes, setSessionMistakes] = useState<MistakeItem[]>([]);
@@ -537,7 +563,13 @@ const PlatformShell: React.FC = () => {
   const handleMissionComplete = useCallback(
     // Renvoie les XP réellement accordées par le serveur (plafond quotidien inclus), null si aucune
     async (r: MissionResult): Promise<number | null> => {
-      if (!backendAvailable || !profile) return null; // mode local : étoiles gardées sur l'appareil, pas d'XP (comme les exercices)
+      if (!profile) {
+        // Sans compte : mêmes XP que le serveur (missionXp), gardées sur l'appareil
+        const xp = missionXp(r.level, r.stars);
+        if (r.stars > 0) awardLocal({ xp, mission: true });
+        return xp > 0 ? xp : null;
+      }
+      if (!backendAvailable) return null; // compte mais serveur injoignable : étoiles gardées, XP non créditées
       try {
         const res = await apiFetch('/api/missions/complete', {
           method: 'POST',
@@ -552,7 +584,7 @@ const PlatformShell: React.FC = () => {
         return null; // hors ligne : la mission reste jouable, seules les XP ne sont pas créditées
       }
     },
-    [backendAvailable, profile, apiFetch, applyXpAndBadges]
+    [backendAvailable, profile, apiFetch, applyXpAndBadges, awardLocal]
   );
 
   const handleMissionFailed = useCallback(
@@ -671,17 +703,25 @@ const PlatformShell: React.FC = () => {
 
       {/* Bandeau rapide de personnalisation & niveau sous le header */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-4 flex items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
-        <div>
-          {profile ? (
-            <span>
-              {t('Bienvenue,')} <strong className="text-slate-900 dark:text-white">{profile.displayName}</strong> · {t('Niveau {grade} · Série {days} j.', { grade: profile.gradeLevel, days: profile.streakDays })}
-            </span>
-          ) : (
-            <span>
-              {t('Mode exploration · Connectez-vous avec Google pour enregistrer vos progrès et discuter en direct')}
-            </span>
-          )}
-        </div>
+        {profile ? (
+          <ProgressStrip
+            xp={profile.xp}
+            streak={profile.streakDays}
+            badgesEarned={badges.filter((b) => b.earned).length}
+            badgesTotal={badges.length}
+            deviceOnly={false}
+            newBadge={null}
+          />
+        ) : (
+          <ProgressStrip
+            xp={guestProgress.xp}
+            streak={currentStreak(guestProgress.days, dayKey(new Date()))}
+            badgesEarned={guestProgress.badges.length}
+            badgesTotal={GUEST_BADGES.length}
+            deviceOnly
+            newBadge={newBadgeLabel}
+          />
+        )}
         <div className="flex items-center gap-4 shrink-0">
           <PWAInstallButton variant="inline" />
           <button
@@ -698,7 +738,7 @@ const PlatformShell: React.FC = () => {
       <main id="contenu" tabIndex={-1} className="min-h-screen pb-14 focus:outline-none">
         {loadingCurriculum ? (
           <div className="max-w-7xl mx-auto px-4 sm:px-6 py-16 text-center text-sm text-slate-500 dark:text-slate-400">
-            {t('Initialisation des programmes scientifiques et du moteur WebGL...')}
+            {t('Chargement des cours…')}
           </div>
         ) : activeSection === 'curriculum' ? (
           <ChapterWorkspace
@@ -736,6 +776,7 @@ const PlatformShell: React.FC = () => {
               setQuizSeedChapterIds([chapterId]);
               setActiveSection('quiz');
             }}
+            onLocalXp={profile ? undefined : (xp, correct) => awardLocal({ xp, correct })}
             onXpSynced={(newTotalXp, newBadges) => {
               applyXpAndBadges(newTotalXp, newBadges);
               if (backendAvailable) {
@@ -749,7 +790,7 @@ const PlatformShell: React.FC = () => {
             onMistakeRecorded={handleRecordMistake}
             onMissionComplete={handleMissionComplete}
             onMissionFailed={handleMissionFailed}
-            missionXpEnabled={backendAvailable && !!profile}
+            missionXpEnabled={!profile || backendAvailable}
           />
         ) : (
           <Suspense
@@ -769,6 +810,7 @@ const PlatformShell: React.FC = () => {
                 backendAvailable={backendAvailable}
                 onSignIn={signInWithGoogle}
                 apiFetch={apiFetch}
+                onLocalXp={profile ? undefined : (xp, correct) => awardLocal({ xp, correct })}
                 onXpSynced={(newTotalXp, newBadges) => {
                   applyXpAndBadges(newTotalXp, newBadges);
                   if (backendAvailable) {
@@ -793,7 +835,7 @@ const PlatformShell: React.FC = () => {
                 onOpenChapterInCourse={handleOpenChapter}
                 onMissionComplete={handleMissionComplete}
                 onMissionFailed={handleMissionFailed}
-                missionXpEnabled={backendAvailable && !!profile}
+                missionXpEnabled={!profile || backendAvailable}
               />
             ) : activeSection === 'leaderboard' ? (
               <LeaderboardView

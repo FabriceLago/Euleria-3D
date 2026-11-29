@@ -388,7 +388,7 @@ export const CollaborationView: React.FC<CollaborationViewProps> = ({
             </div>
             {activePeers.length === 0 ? (
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Connectez-vous avec Google pour apparaître dans la liste de présence collaborative.
+                Connecte-toi avec Google (15 ans et plus) pour apparaître parmi les élèves connectés.
               </p>
             ) : (
               <ul className="space-y-2 text-xs">

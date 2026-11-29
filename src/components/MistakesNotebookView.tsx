@@ -468,7 +468,7 @@ export const MistakesNotebookView: React.FC<MistakesNotebookViewProps> = ({
       {!profile && backendAvailable && (
         <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <p className="text-xs text-slate-600 dark:text-slate-300">
-            En mode exploration, vos erreurs de cette session apparaissent ici automatiquement. Connectez-vous pour retrouver tout votre historique d’erreurs.
+            Sans compte, tes erreurs de cette visite s’affichent ici pour que tu les retravailles. Connecte-toi pour garder tout ton historique.
           </p>
           <button
             type="button"
@@ -493,7 +493,7 @@ export const MistakesNotebookView: React.FC<MistakesNotebookViewProps> = ({
               : 'Aucune erreur corrigée dans cette sélection'}
           </h3>
           <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
-            Dès qu’une réponse est incorrecte dans un exercice, un quiz dynamique ou un examen blanc, elle est enregistrée ici pour une révision ciblée.
+            Chaque réponse fausse dans un exercice, un quiz ou un examen blanc arrive ici, pour que tu la retravailles.
           </p>
         </div>
       ) : (
