@@ -4,7 +4,6 @@ import { APP_ROUTE_PATTERN, parsePath, toPath } from '../src/lib/routes.ts';
 
 // Aller-retour état → adresse → état
 const states = [
-  { section: 'curriculum' as const },
   { section: 'curriculum' as const, subject: 'mathematics' as const, grade: '6e' as const },
   { section: 'curriculum' as const, subject: 'svt' as const, grade: 'terminale' as const, chapterSlug: 'term-genetique-evolution' },
   { section: 'quiz' as const },
@@ -16,6 +15,8 @@ for (const s of states) assert.deepEqual(parsePath(toPath(s)), s, `aller-retour 
 
 assert.equal(toPath({ section: 'curriculum', subject: 'physics_chemistry', grade: '2nde' }), '/cours/physique-chimie/2nde');
 assert.equal(toPath({ section: 'studio3d' }), '/atelier-3d');
+// « / » = page d'accueil publique : le lien « Programme » sans matière mène au programme par défaut
+assert.equal(toPath({ section: 'curriculum' }), '/cours/maths/6e');
 assert.deepEqual(parsePath('/cours/maths/6e/'), { section: 'curriculum', subject: 'mathematics', grade: '6e' }, 'barre finale tolérée');
 
 // Adresses étrangères à l'app : null (le serveur répond 404)

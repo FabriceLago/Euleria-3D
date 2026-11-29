@@ -48,7 +48,8 @@ export const APP_ROUTE_PATTERN = new RegExp(
 
 export function toPath(state: RouteState): string {
   if (state.section !== 'curriculum') return SECTION_PATHS[state.section];
-  if (!state.subject || !state.grade) return '/';
+  // « / » est la page d'accueil publique (audit 4.1) : le programme par défaut a sa propre adresse
+  if (!state.subject || !state.grade) return '/cours/maths/6e';
   const base = `/cours/${SUBJECT_SLUGS[state.subject]}/${state.grade}`;
   return state.chapterSlug ? `${base}/${state.chapterSlug}` : base;
 }
