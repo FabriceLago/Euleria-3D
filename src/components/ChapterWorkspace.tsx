@@ -372,7 +372,7 @@ export const ChapterWorkspace: React.FC<ChapterWorkspaceProps> = ({
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
       {/* Sélecteur de discipline (6 matières du tronc commun 6ᵉ → Terminale) */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 self-start">
+        <div className="grid grid-cols-2 sm:inline-flex sm:flex-wrap items-center gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 sm:self-start">
           {SUBJECTS.map((subj) => {
             const active = selectedSubject === subj.id;
             const Icon =
@@ -387,16 +387,13 @@ export const ChapterWorkspace: React.FC<ChapterWorkspaceProps> = ({
                       : subj.id === 'english_lv1'
                         ? Languages
                         : Calculator;
-            const count = chapters.filter(
-              (c) => (c.subject || 'mathematics') === subj.id
-            ).length;
             return (
               <button
                 key={subj.id}
                 type="button"
                 onClick={() => onSelectSubject(subj.id)}
                 aria-pressed={active}
-                className={`inline-flex items-center gap-2 px-3.5 py-2 min-h-11 md:min-h-0 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`inline-flex items-center gap-2 px-3 sm:px-3.5 py-2 min-h-11 md:min-h-0 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   active
                     ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
@@ -404,17 +401,14 @@ export const ChapterWorkspace: React.FC<ChapterWorkspaceProps> = ({
               >
                 <Icon className="w-3.5 h-3.5" />
                 <span>{subj.shortLabel}</span>
-                {/* Nombre réel de chapitres de la matière, écrit en clair (audit 3.3) */}
-                <span className="text-xs font-normal">
-                  {`${count} chapitres`}
-                </span>
               </button>
             );
           })}
         </div>
 
         <div className="text-xs text-slate-500 dark:text-slate-400">
-          {activeSubjectMeta.tagline}
+          {/* Nombre réel de chapitres, écrit une fois pour la matière choisie (audit 3.3) */}
+          {activeSubjectMeta.tagline} · <span>{`${subjectChapters.length} chapitres`}</span>
         </div>
       </div>
 
@@ -430,7 +424,7 @@ export const ChapterWorkspace: React.FC<ChapterWorkspaceProps> = ({
         </div>
 
         {/* Sélecteur segmenté de niveau scolaire */}
-        <div className="flex flex-wrap items-center gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+        <div className="flex flex-nowrap items-center gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-x-auto max-w-full self-start lg:self-auto">
           {GRADE_LEVELS.map((grade) => {
             const active = selectedGrade === grade.id;
             return (
@@ -438,7 +432,7 @@ export const ChapterWorkspace: React.FC<ChapterWorkspaceProps> = ({
                 key={grade.id}
                 type="button"
                 onClick={() => onSelectGrade(grade.id)}
-                className={`px-3 py-1.5 min-h-11 md:min-h-0 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`px-2.5 sm:px-3 py-1.5 min-h-11 md:min-h-0 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   active
                     ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
@@ -514,7 +508,9 @@ export const ChapterWorkspace: React.FC<ChapterWorkspaceProps> = ({
       {/* Espace de travail principal en deux zones (Scène 3D + Quiz/Prédiction) */}
       <div ref={workspaceRef} className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start scroll-mt-36 lg:scroll-mt-24">
         {/* Colonne gauche : Scène 3D WebGL + Synthèse théorique */}
-        <div className="lg:col-span-7 space-y-5">
+        {/* Sous lg, les colonnes s'effacent (contents) : 3D, exercice, cours, puis réussite */}
+        <div className="contents lg:block lg:col-span-7 lg:space-y-5">
+          <div className="order-1">
           <Viewport3D
             onMissionComplete={onMissionComplete}
             onMissionFailed={(r) => onMissionFailed?.(r, activeChapter)}
@@ -526,7 +522,9 @@ export const ChapterWorkspace: React.FC<ChapterWorkspaceProps> = ({
             accentColor={accentColor}
             showGrid={showGrid}
           />
+          </div>
 
+          <div className="order-3">
           <ChapterStudyDeck
             chapter={activeChapter}
             padClass={padClass}
@@ -538,13 +536,14 @@ export const ChapterWorkspace: React.FC<ChapterWorkspaceProps> = ({
             onXpSynced={onXpSynced}
             onPrintDocument={onPrintDocument}
           />
+          </div>
         </div>
 
         {/* Colonne droite : Prédiction temps réel + Exercices & Quiz interactifs */}
-        <div className="lg:col-span-5 space-y-5">
+        <div className="contents lg:block lg:col-span-5 lg:space-y-5">
           {/* Carte de prédiction bayésienne en temps réel */}
           <div
-            className={`rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 ${padClass}`}
+            className={`order-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 ${padClass}`}
           >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white">
@@ -591,7 +590,7 @@ export const ChapterWorkspace: React.FC<ChapterWorkspaceProps> = ({
 
           {/* Zone d'exercice interactif */}
           <div
-            className={`rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 ${padClass}`}
+            className={`order-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 ${padClass}`}
           >
             <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
               <div className="text-sm font-semibold text-slate-900 dark:text-white">

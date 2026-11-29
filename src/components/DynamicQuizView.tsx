@@ -181,6 +181,7 @@ export const DynamicQuizView: React.FC<DynamicQuizViewProps> = ({
     const matching = chapters.filter((c) => c.gradeLevel === targetGrade).slice(0, 3);
     if (matching.length > 0) {
       setSelectedIds(matching.map((c) => c.id));
+      setFilterGrade(targetGrade);
     } else {
       setSelectedIds([chapters[0].id]);
     }
@@ -205,6 +206,13 @@ export const DynamicQuizView: React.FC<DynamicQuizViewProps> = ({
     });
   }, [chapters, filterSubject, filterGrade]);
 
+  const pinnedRef = useRef<Set<number> | null>(null);
+  if (!pinnedRef.current && selectedIds.length > 0) pinnedRef.current = new Set(selectedIds);
+  const hasSelection = selectedIds.length > 0;
+  const listedChapters = useMemo(() => {
+    const pinned = pinnedRef.current;
+    return pinned ? [...filteredChapters].sort((a, b) => Number(pinned.has(b.id)) - Number(pinned.has(a.id))) : filteredChapters;
+  }, [filteredChapters, hasSelection]);
   const selectedSet = useMemo(() => new Set(selectedIds), [selectedIds]);
   const selectedChapters = useMemo(
     () => chapters.filter((c) => selectedSet.has(c.id)),
@@ -553,6 +561,21 @@ export const DynamicQuizView: React.FC<DynamicQuizViewProps> = ({
           {/* ==================== PHASE 1 : CONFIGURATION ==================== */}
           {phase === 'setup' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {/* Départ rapide (téléphone) : les réglages restent modifiables plus bas */}
+          <div className="lg:hidden rounded-xl border border-indigo-200 dark:border-indigo-900 bg-indigo-50/60 dark:bg-indigo-950/30 p-4 flex items-center justify-between gap-3">
+            <p className="text-xs text-slate-700 dark:text-slate-200">
+              <span>Quiz prêt</span> · <span>{`${questionCount} questions`}</span> · <span>Tout se règle plus bas.</span>
+            </p>
+            <button
+              type="button"
+              disabled={loadingGen || selectedIds.length === 0}
+              onClick={handleGenerateQuiz}
+              className={`shrink-0 inline-flex items-center gap-1.5 px-4 min-h-11 text-sm font-semibold rounded-xl transition-colors disabled:opacity-50 cursor-pointer ${ACCENT_BTN_MAP[accentColor]}`}
+            >
+              <Sparkles className="w-4 h-4" />
+              <span>Lancer le quiz</span>
+            </button>
+          </div>
           {/* Colonne gauche : sélection multi-chapitres */}
           <div className="lg:col-span-8 space-y-4">
             <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
@@ -629,11 +652,11 @@ export const DynamicQuizView: React.FC<DynamicQuizViewProps> = ({
                   ))}
                 </div>
 
-                <div className="flex flex-wrap items-center gap-1 p-1 rounded-lg bg-slate-100 dark:bg-slate-800">
+                <div className="flex flex-nowrap items-center gap-1 p-1 rounded-lg bg-slate-100 dark:bg-slate-800 overflow-x-auto max-w-full">
                   <button
                     type="button"
                     onClick={() => setFilterGrade('all')}
-                    className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
+                    className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                       filterGrade === 'all'
                         ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
                         : 'text-slate-600 dark:text-slate-400'
@@ -646,7 +669,7 @@ export const DynamicQuizView: React.FC<DynamicQuizViewProps> = ({
                       key={g.id}
                       type="button"
                       onClick={() => setFilterGrade(g.id)}
-                      className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
+                      className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                         filterGrade === g.id
                           ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
                           : 'text-slate-600 dark:text-slate-400'
@@ -660,7 +683,7 @@ export const DynamicQuizView: React.FC<DynamicQuizViewProps> = ({
 
               {/* Grille de chapitres cochables */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[500px] overflow-y-auto pr-1">
-                {filteredChapters.map((ch) => {
+                {listedChapters.map((ch) => {
                   const checked = selectedSet.has(ch.id);
                   const subjectLabel =
                     ch.subject === 'physics_chemistry'

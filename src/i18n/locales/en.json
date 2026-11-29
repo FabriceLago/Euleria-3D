@@ -4714,5 +4714,8 @@
  "Afficher la scène 3D": "Show the 3D scene",
  "Ta progression sans compte ({xp} XP) est maintenant sur ton compte.": "Your progress without an account ({xp} XP) is now on your account.",
  "Progression invalide.": "Invalid progress.",
- "Ce compte a déjà une progression.": "This account already has progress."
+ "Ce compte a déjà une progression.": "This account already has progress.",
+ "Quiz prêt": "Quiz ready",
+ "Tout se règle plus bas.": "You can adjust everything below.",
+ "{0} questions": "{0} questions"
 }
