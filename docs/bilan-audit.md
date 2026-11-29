@@ -71,6 +71,7 @@ compte d'un autre. Toutes les routes d'écriture sont limitées en débit.
 | Route | Méthode | Connexion | Renvoie | Test IDOR |
 |---|---|---|---|---|
 | `/api/health` | GET | Non | `ok` et l'heure | Sans objet |
+| `/api/health/db` | GET | Non | `ok` si la base répond, sinon 503 (surveillance, voir `surveillance.md`) | Sans objet |
 | `/api/curriculum` | GET | Non | Programme public (chapitres, exercices) | Sans objet |
 | `/api/leaderboard` | GET | Non | Pseudonyme, XP, rang des volontaires uniquement | Sans objet |
 | `/api/rooms` | GET | Non | Salons et messages non masqués (auteur = pseudonyme) | Sans objet |

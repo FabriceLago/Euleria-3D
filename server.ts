@@ -66,6 +66,7 @@ import {
 import type { ChapterItem, GradeLevel, SubjectId } from './src/types/learning.ts';
 import { validateMissionCompletion } from './src/missions/serverValidation.ts';
 import { guestImportXp } from './src/lib/guestProgress.ts';
+import { pingDb } from './src/db/index.ts';
 import { parseLang, reverseDict, translateDeep, type Dict, type Lang } from './src/i18n/core.ts';
 import enDict from './src/i18n/locales/en.json' with { type: 'json' };
 import nlDict from './src/i18n/locales/nl.json' with { type: 'json' };
@@ -620,6 +621,19 @@ async function startServer() {
   // Santé API
   app.get('/api/health', (_req, res) => {
     res.json({ status: 'ok', timestamp: new Date().toISOString() });
+  });
+
+  // Surveillance externe (UptimeRobot…) : 503 si la base ne répond pas.
+  // Route à part : /api/health sert de sonde à la connexion et ne doit pas dépendre de la base.
+  const healthDbLimiter = createRateLimiter({ windowMs: 60_000, maxRequests: 30, keyPrefix: 'health-db' });
+  app.get('/api/health/db', healthDbLimiter, async (_req, res) => {
+    try {
+      await pingDb();
+      res.json({ status: 'ok', db: 'ok' });
+    } catch (error: unknown) {
+      console.error('Health DB:', error);
+      res.status(503).json({ status: 'error', db: 'unreachable' });
+    }
   });
 
   // Programme complet 6e -> Terminale (lecture publique depuis Cloud SQL)
