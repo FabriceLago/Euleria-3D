@@ -695,7 +695,7 @@ export const DynamicQuizView: React.FC<DynamicQuizViewProps> = ({
                         {checked && <Check className="w-3 h-3" />}
                       </span>
                       <div className="min-w-0 flex-1">
-                        <div className="flex items-center justify-between gap-2 text-[11px] font-medium text-slate-600 dark:text-slate-400">
+                        <div className="flex items-center justify-between gap-2 text-xs font-medium text-slate-600 dark:text-slate-400">
                           <span>
                             {subjectLabel} · {ch.gradeLevel}
                           </span>
@@ -704,7 +704,7 @@ export const DynamicQuizView: React.FC<DynamicQuizViewProps> = ({
                         <div className="mt-0.5 text-sm font-semibold text-slate-900 dark:text-white">
                           {ch.title}
                         </div>
-                        <div className="mt-1 text-[11px] font-mono text-slate-600 dark:text-slate-400 truncate">
+                        <div className="mt-1 text-xs font-mono text-slate-600 dark:text-slate-400 truncate">
                           {ch.formulaDisplay}
                         </div>
                       </div>
@@ -763,7 +763,7 @@ export const DynamicQuizView: React.FC<DynamicQuizViewProps> = ({
                       }`}
                     >
                       <span className="text-xs font-semibold">{d.label}</span>
-                      <span className="text-[11px] font-mono tabular-nums text-slate-600 dark:text-slate-400">
+                      <span className="text-xs font-mono tabular-nums text-slate-600 dark:text-slate-400">
                         {d.desc}
                       </span>
                     </button>
@@ -800,7 +800,7 @@ export const DynamicQuizView: React.FC<DynamicQuizViewProps> = ({
                   <span>Potentiel maximum</span>
                   <span className="font-mono tabular-nums">jusqu’à +{estimatedMaxXp} XP</span>
                 </div>
-                <div className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                <div className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
                   Bonus : +10 XP par bonne réponse d’affilée, +10 XP si tu réponds en moins de 15 s, et +50 à +100 XP en fin de quiz.
                 </div>
               </div>
@@ -824,7 +824,7 @@ export const DynamicQuizView: React.FC<DynamicQuizViewProps> = ({
               </button>
 
               {!profile && backendAvailable && (
-                <p className="text-[11px] text-center text-slate-500 dark:text-slate-400">
+                <p className="text-xs text-center text-slate-500 dark:text-slate-400">
                   Tes XP sont gardés sur cet appareil. Avec un compte Google (15 ans et plus), les prochains sont aussi enregistrés en ligne et comptent pour le classement.
                 </p>
               )}
@@ -889,7 +889,7 @@ export const DynamicQuizView: React.FC<DynamicQuizViewProps> = ({
                   {activeQuestion.chapterTitle}
                 </strong>
               </span>
-              <span className="font-mono text-[11px]">
+              <span className="font-mono text-xs">
                 {ORIGIN_LABELS[activeQuestion.origin]} · +{activeQuestion.baseXp} XP base
               </span>
             </div>
@@ -1015,7 +1015,7 @@ export const DynamicQuizView: React.FC<DynamicQuizViewProps> = ({
 
                 {/* Détail du calcul automatique d'XP */}
                 {currentResult.xpBreakdown.totalXp > 0 && (
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-2 border-t border-emerald-200/70 dark:border-emerald-800/70 text-[11px] font-mono tabular-nums text-slate-700 dark:text-slate-300">
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-2 border-t border-emerald-200/70 dark:border-emerald-800/70 text-xs font-mono tabular-nums text-slate-700 dark:text-slate-300">
                     <span>Base : +{currentResult.xpBreakdown.baseXp} XP</span>
                     {currentResult.xpBreakdown.streakBonus > 0 && (
                       <span>Série : +{currentResult.xpBreakdown.streakBonus} XP</span>

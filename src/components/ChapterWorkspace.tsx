@@ -396,7 +396,7 @@ export const ChapterWorkspace: React.FC<ChapterWorkspaceProps> = ({
                 type="button"
                 onClick={() => onSelectSubject(subj.id)}
                 aria-pressed={active}
-                className={`inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`inline-flex items-center gap-2 px-3.5 py-2 min-h-11 md:min-h-0 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   active
                     ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
@@ -405,7 +405,7 @@ export const ChapterWorkspace: React.FC<ChapterWorkspaceProps> = ({
                 <Icon className="w-3.5 h-3.5" />
                 <span>{subj.shortLabel}</span>
                 {/* Nombre réel de chapitres de la matière, écrit en clair (audit 3.3) */}
-                <span className="text-[11px] font-normal">
+                <span className="text-xs font-normal">
                   {`${count} chapitres`}
                 </span>
               </button>
@@ -422,10 +422,10 @@ export const ChapterWorkspace: React.FC<ChapterWorkspaceProps> = ({
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-5 border-b border-slate-200 dark:border-slate-800">
         <div className="max-w-2xl">
           <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
-            {activeSubjectMeta.label} · {activeGradeMeta?.cycle} · {activeGradeFocus}
+            {activeGradeMeta?.cycle} · {activeGradeFocus}
           </div>
           <h1 className="mt-1 text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white [text-wrap:balance]">
-            Parcours interactif de la 6ᵉ à la Terminale
+            {activeSubjectMeta.label} · {activeGradeMeta?.label}
           </h1>
         </div>
 
@@ -438,7 +438,7 @@ export const ChapterWorkspace: React.FC<ChapterWorkspaceProps> = ({
                 key={grade.id}
                 type="button"
                 onClick={() => onSelectGrade(grade.id)}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`px-3 py-1.5 min-h-11 md:min-h-0 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   active
                     ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'

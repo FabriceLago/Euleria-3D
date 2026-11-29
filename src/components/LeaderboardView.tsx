@@ -162,7 +162,7 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
             >
               <span>Carnet d’erreurs</span>
               {unresolvedSessionCount > 0 && (
-                <span className="font-mono tabular-nums text-[11px] text-amber-600 dark:text-amber-400">
+                <span className="font-mono tabular-nums text-xs text-amber-600 dark:text-amber-400">
                   ({unresolvedSessionCount})
                 </span>
               )}
@@ -370,7 +370,7 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
                           {badge.title}
                         </span>
                       </div>
-                      <p className="mt-1.5 text-[11px] leading-snug text-slate-600 dark:text-slate-400">
+                      <p className="mt-1.5 text-xs leading-snug text-slate-600 dark:text-slate-400">
                         {badge.description}
                       </p>
                     </div>

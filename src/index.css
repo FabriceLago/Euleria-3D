@@ -1,11 +1,21 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Lisibilité : text-xs passe de 12 à 13 px dans toute l'appli (364 usages) */
+@theme {
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.25rem;
+}
+
 @layer base {
   :root {
     --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
-    --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+    /* ponytail: « mono » pointe vers DM Sans (chiffres alignés par tabular-nums, sans look « code ») ;
+       plus propre plus tard : remplacer font-mono par tabular-nums dans les composants */
+    --font-mono: var(--font-sans);
+    /* Vraie police à chasse fixe : réservée aux formules (classe font-code) */
+    --font-code: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
   }
 
   body {
@@ -21,6 +31,10 @@
   .font-mono {
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
+  }
+
+  .font-code {
+    font-family: var(--font-code);
   }
 
   /* Focus clavier bien visible partout (audit 3.7) ; la souris n'affiche rien (:focus-visible) */

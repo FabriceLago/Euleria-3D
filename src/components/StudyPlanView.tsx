@@ -354,7 +354,7 @@ export const StudyPlanView: React.FC<StudyPlanViewProps> = ({
                       style={{ height: `${heightPct}%` }}
                     />
                   </div>
-                  <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
+                  <span className="text-xs font-mono text-slate-500 dark:text-slate-400">
                     {day.dayLabel}
                   </span>
                 </div>
@@ -478,7 +478,7 @@ export const StudyPlanView: React.FC<StudyPlanViewProps> = ({
                         <div className="text-xs font-semibold text-slate-900 dark:text-white truncate">
                           {due.chapterTitle}
                         </div>
-                        <div className="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
+                        <div className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
                           {due.subjectLabel} · {due.dueCount > 1 ? `${due.dueCount} cartes à revoir` : `${due.dueCount} carte à revoir`}
                         </div>
                       </div>

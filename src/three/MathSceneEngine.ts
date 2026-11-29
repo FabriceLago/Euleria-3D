@@ -60,7 +60,7 @@ export function getParamMetadataForPreset(preset: string): ParamMetadata {
         minB: 2,
         maxB: 12,
         stepB: 1,
-        labelC: 'Échelle hauteur',
+        labelC: 'Hauteur',
         minC: 0.6,
         maxC: 2,
         stepC: 0.1,

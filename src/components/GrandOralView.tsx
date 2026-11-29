@@ -430,7 +430,7 @@ export const GrandOralView: React.FC<GrandOralViewProps> = ({
                           {val}/{crit.maxPoints}
                         </span>
                       </div>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                      <p className="text-xs text-slate-500 dark:text-slate-400">
                         {crit.description}
                       </p>
                       <div className="grid grid-cols-5 gap-1 pt-0.5">
@@ -545,7 +545,7 @@ export const GrandOralView: React.FC<GrandOralViewProps> = ({
               </div>
 
               <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-950 text-slate-100 p-4 overflow-x-auto">
-                <div className="text-[11px] font-medium text-slate-400 mb-2">
+                <div className="text-xs font-medium text-slate-400 mb-2">
                   {activeModule.keySnippetTitle}
                 </div>
                 <pre className="text-xs font-mono leading-relaxed whitespace-pre">

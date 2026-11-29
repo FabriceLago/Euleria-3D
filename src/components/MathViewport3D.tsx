@@ -408,7 +408,7 @@ export const MathViewport3D: React.FC<MathViewport3DProps> = ({
       {/* En-tête minimaliste en haut à gauche (surface opaque/rgba sans backdrop-blur sur WebGL) */}
       <div className="pointer-events-none absolute top-3 left-3 right-3 flex items-start justify-between gap-3">
         <div className="pointer-events-auto rounded-lg px-3.5 py-2 bg-white/95 dark:bg-slate-900/95 border border-slate-200 dark:border-slate-800 shadow-sm max-w-[calc(100%-7.5rem)] sm:max-w-md">
-          <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+          <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
             Modèle 3D · {chapterTitle}
           </div>
           <div className="mt-0.5 flex items-baseline gap-3">
@@ -420,7 +420,7 @@ export const MathViewport3D: React.FC<MathViewport3DProps> = ({
         </div>
 
         <div className="pointer-events-auto hidden sm:block rounded-lg px-3 py-2 bg-white/95 dark:bg-slate-900/95 border border-slate-200 dark:border-slate-800 shadow-sm text-right">
-          <div className="text-[11px] text-slate-500 dark:text-slate-400">
+          <div className="text-xs text-slate-500 dark:text-slate-400">
             {readout.secondaryLabel}
           </div>
           <div className="text-xs font-mono tabular-nums font-medium text-slate-900 dark:text-slate-100">
@@ -465,7 +465,7 @@ export const MathViewport3D: React.FC<MathViewport3DProps> = ({
           <div className="w-full rounded-xl p-3 bg-white/95 dark:bg-slate-900/95 border border-slate-200 dark:border-slate-800 shadow-lg">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-center">
               <label className="block">
-                <div className="flex justify-between text-[11px] font-medium text-slate-600 dark:text-slate-300 mb-1">
+                <div className="flex justify-between text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
                   <span className="truncate pr-2">{paramMeta.labelA}</span>
                   <span className="font-mono tabular-nums">{paramA}</span>
                 </div>
@@ -481,7 +481,7 @@ export const MathViewport3D: React.FC<MathViewport3DProps> = ({
               </label>
 
               <label className="block">
-                <div className="flex justify-between text-[11px] font-medium text-slate-600 dark:text-slate-300 mb-1">
+                <div className="flex justify-between text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
                   <span className="truncate pr-2">{paramMeta.labelB}</span>
                   <span className="font-mono tabular-nums">{paramB}</span>
                 </div>
@@ -497,7 +497,7 @@ export const MathViewport3D: React.FC<MathViewport3DProps> = ({
               </label>
 
               <label className="block">
-                <div className="flex justify-between text-[11px] font-medium text-slate-600 dark:text-slate-300 mb-1">
+                <div className="flex justify-between text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
                   <span className="truncate pr-2">{paramMeta.labelC}</span>
                   <span className="font-mono tabular-nums">{paramC}</span>
                 </div>
@@ -513,8 +513,8 @@ export const MathViewport3D: React.FC<MathViewport3DProps> = ({
               </label>
 
               <label className="block">
-                <div className="flex justify-between text-[11px] font-medium text-slate-600 dark:text-slate-300 mb-1">
-                  <span>Vue éclatée</span>
+                <div className="flex justify-between text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
+                  <span>Écarter les pièces</span>
                   <span className="font-mono tabular-nums">{Math.round(explode * 100)}%</span>
                 </div>
                 <input

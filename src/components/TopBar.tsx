@@ -131,7 +131,7 @@ export const TopBar: React.FC<TopBarProps> = ({
 
       {/* Navigation mobile compacte */}
       {/* 5 colonnes égales : les libellés longs passent sur deux lignes au lieu de déborder */}
-      <nav className="grid grid-cols-5 gap-1 md:hidden border-t border-slate-200 dark:border-slate-800 px-1 py-1.5 text-[11px] leading-tight font-medium">
+      <nav className="grid grid-cols-5 gap-1 md:hidden border-t border-slate-200 dark:border-slate-800 px-1 py-1.5 text-xs leading-tight font-medium">
         {navItems.map((item) => {
           const active = activeSection === item.id;
           return (

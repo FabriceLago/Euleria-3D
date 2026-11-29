@@ -45,7 +45,7 @@ export const SUBJECTS: Array<{
 }> = [
   {
     id: 'mathematics',
-    label: 'Mathématiques Appliquées',
+    label: 'Mathématiques',
     shortLabel: 'Mathématiques',
     tagline: 'Géométrie, calcul, fonctions et probabilités en 3D',
   },
@@ -76,7 +76,7 @@ export const SUBJECTS: Array<{
   {
     id: 'english_lv1',
     label: 'Anglais (LV1)',
-    shortLabel: 'Anglais LV1',
+    shortLabel: 'Anglais',
     tagline: 'Temps verbaux, syntaxe, modaux, culture UK/US, linking words & axes du Bac B2',
   },
 ];
