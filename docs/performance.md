@@ -15,6 +15,22 @@ Chargement à froid (sans cache ni service worker), mobile 412 × 823, réseau �
 | JavaScript au démarrage | 518 Ko | 222 Ko |
 | **Score estimé** | **≈ 29** | **≈ 77 – 83** |
 
+## Mesures officielles PageSpeed Insights (29/11/2026, Lighthouse 13.6)
+
+| Page | Mobile (Moto G Power, 4G lente) | Bureau | Accessibilité · Bonnes pratiques · SEO |
+|---|---|---|---|
+| Accueil `/` | **95** | **99** | 100 · 100 · 100 |
+| Chapitre `/cours/maths/6e/6e-fractions-partage` | **98** | 63 → correction ci-dessous | 100 · 100 · 100 |
+
+Objectif de l'audit (mobile ≥ 80) atteint sur les deux pages.
+
+Bureau, page chapitre : sur grand écran la scène 3D est visible dès l'arrivée et démarre aussitôt ; or les machines de
+mesure de Google n'ont pas de carte graphique (rendu « logiciel », SwiftShader) : 1,4 s de tâche pour la scène et 4,2 s de
+dessin par le processeur, d'où 2,2 s de blocage. Un vrai PC sans accélération graphique (ancien poste, machine virtuelle,
+accélération désactivée) subit la même chose. Correction : sans accélération graphique, la scène ne démarre plus seule —
+une carte « Afficher la scène 3D » la lance à la demande (`src/components/Viewport3D.tsx`). Avec une carte graphique,
+rien ne change. À re-mesurer après mise en ligne.
+
 ## Corrections
 
 1. **3D chargée à la demande** (`src/components/Viewport3D.tsx`) : Three.js et la scène (~250 Ko compressés) ne sont plus
