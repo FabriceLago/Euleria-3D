@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Atom,
   Award,
@@ -24,7 +24,7 @@ import {
   SUBJECTS,
   SVT_GRADE_FOCUS,
 } from '../db/curriculumData.ts';
-import { isPlainLeftClick, toPath } from '../lib/routes.ts';
+import { isPlainLeftClick, parsePath, toPath } from '../lib/routes.ts';
 import {
   computeRealTimePrediction,
   evaluateExerciseAnswer,
@@ -132,6 +132,24 @@ export const ChapterWorkspace: React.FC<ChapterWorkspaceProps> = ({
     return gradeChapters[0] || subjectChapters[0] || null;
   }, [subjectChapters, gradeChapters, selectedChapterId, selectedGrade]);
 
+  // La scène et le cours sont sous les cartes : après le choix d'un chapitre (ou à l'arrivée par son adresse),
+  // on y descend si la zone n'est pas déjà à l'écran — sinon, sur téléphone, rien ne semble se passer
+  const workspaceRef = useRef<HTMLDivElement>(null);
+  const revealWorkspace = useCallback((smooth: boolean) => {
+    requestAnimationFrame(() => {
+      const el = workspaceRef.current;
+      if (!el || el.getBoundingClientRect().top < window.innerHeight * 0.5) return;
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      el.scrollIntoView({ behavior: smooth && !reduce ? 'smooth' : 'auto', block: 'start' });
+    });
+  }, []);
+  const arrivalSlugRef = useRef(parsePath(window.location.pathname)?.chapterSlug ?? null);
+  useEffect(() => {
+    if (!arrivalSlugRef.current || activeChapter?.slug !== arrivalSlugRef.current) return;
+    arrivalSlugRef.current = null;
+    revealWorkspace(false);
+  }, [activeChapter?.slug, revealWorkspace]);
+
   const progressMap = useMemo(() => {
     const map = new Map<number, ChapterProgress>();
     for (const p of progressList) {
@@ -178,6 +196,7 @@ export const ChapterWorkspace: React.FC<ChapterWorkspaceProps> = ({
 
   const activeGradeMeta = GRADE_LEVELS.find((g) => g.id === selectedGrade);
   const activeChapterProg = activeChapter ? progressMap.get(activeChapter.id) : undefined;
+  const estimatedRate = feedback?.prediction?.predictedSuccessRate ?? activeChapterProg?.predictedSuccessRate ?? null;
   const activeExercise = activeChapter?.exercises[activeExerciseIdx] || null;
 
   const handleSubmitAnswer = async (e: React.FormEvent) => {
@@ -448,6 +467,7 @@ export const ChapterWorkspace: React.FC<ChapterWorkspaceProps> = ({
                 if (!isPlainLeftClick(e)) return; // Ctrl/⌘-clic : nouvel onglet sur l'adresse du chapitre
                 e.preventDefault();
                 onSelectChapter(ch.id);
+                revealWorkspace(true);
               }}
               aria-current={isSelected ? 'page' : undefined}
               className={`block text-left rounded-xl border ${padClass} transition-colors cursor-pointer ${
@@ -492,7 +512,7 @@ export const ChapterWorkspace: React.FC<ChapterWorkspaceProps> = ({
       </div>
 
       {/* Espace de travail principal en deux zones (Scène 3D + Quiz/Prédiction) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div ref={workspaceRef} className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start scroll-mt-36 lg:scroll-mt-24">
         {/* Colonne gauche : Scène 3D WebGL + Synthèse théorique */}
         <div className="lg:col-span-7 space-y-5">
           <Viewport3D
@@ -529,15 +549,11 @@ export const ChapterWorkspace: React.FC<ChapterWorkspaceProps> = ({
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white">
                 <TrendingUp className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
-                <span>Ta progression</span>
+                <span>Réussite estimée</span>
               </div>
+              {/* Estimation calculée sur les réponses : rien à montrer avant la première réponse */}
               <span className="text-lg font-mono tabular-nums font-bold text-slate-900 dark:text-white">
-                {Math.round(
-                  feedback?.prediction?.predictedSuccessRate ??
-                    activeChapterProg?.predictedSuccessRate ??
-                    46
-                )}
-                %
+                {estimatedRate == null ? '—' : `${Math.round(estimatedRate)}%`}
               </span>
             </div>
             <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
