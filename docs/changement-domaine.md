@@ -33,6 +33,10 @@ Remplacer `https://flagoconsulting.com` par le nouveau domaine dans :
 - `public/accueil.html` (canonical, og:url, og:image, twitter:image)
 - `index.html` (og:image, twitter:image)
 - `public/mentions-legales.html` (« Le site Euleria 3D (flagoconsulting.com) »)
+- `public/robots.txt` (ligne `Sitemap:`)
+
+Les adresses canoniques des pages de l'appli et le plan du site (`/sitemap.xml`) suivent tout seuls
+`CANONICAL_HOST` : rien à changer pour eux.
 
 Puis fusionner : la mise en ligne est automatique.
 
