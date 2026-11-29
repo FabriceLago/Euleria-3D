@@ -1,0 +1,44 @@
+# Passer à un domaine au nom d'Euleria (audit 4.3)
+
+Le code est prêt : il reste des étapes à faire **soi-même** (achat, comptes). Compter environ 30 minutes, plus la propagation DNS.
+
+## 1. Acheter le domaine
+
+Chez Hostinger (le site y est déjà hébergé), par exemple un nom en `euleria…`. Vérifier la disponibilité et le prix avant de payer.
+
+## 2. Le rattacher au site
+
+hPanel → le site → **Domaines** : ajouter le nouveau domaine au même site (alias ou domaine principal), puis attendre le
+certificat HTTPS (automatique).
+
+## 3. Autoriser la connexion Google sur ce domaine
+
+**Indispensable**, sinon « Connexion Google » échoue sur le nouveau domaine :
+Firebase console → Authentication → Settings → **Authorized domains** → ajouter le nouveau domaine.
+
+## 4. Activer la redirection 301
+
+hPanel → le site Node.js → **Variables d'environnement** : `CANONICAL_HOST=nouveau-domaine` (sans `https://`), puis
+redémarrer l'appli. Toute adresse sur l'ancien nom (`flagoconsulting.com/cours/svt/6e`…) est alors redirigée en 301
+vers la même adresse sur le nouveau domaine. Test :
+
+```
+curl -sI https://flagoconsulting.com/cours/svt/6e   →  HTTP 301, Location: https://nouveau-domaine/cours/svt/6e
+```
+
+## 5. Mettre à jour les adresses écrites en dur
+
+Remplacer `https://flagoconsulting.com` par le nouveau domaine dans :
+
+- `public/accueil.html` (canonical, og:url, og:image, twitter:image)
+- `index.html` (og:image, twitter:image)
+- `public/mentions-legales.html` (« Le site Euleria 3D (flagoconsulting.com) »)
+
+Puis fusionner : la mise en ligne est automatique.
+
+## 6. Vérifier l'aperçu des liens
+
+Coller l'adresse dans une conversation WhatsApp : l'image `og-image.jpg` (1200 × 630) doit apparaître. Les outils de
+débogage de Facebook ou LinkedIn permettent de forcer la relecture si un ancien aperçu reste en cache.
+
+La déclaration du domaine dans Google Search Console fait partie du bloc 5 (point 5.4).

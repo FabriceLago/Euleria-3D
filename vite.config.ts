@@ -80,6 +80,9 @@ export default defineConfig(({mode}) => {
           maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
           // Hors ligne, seules les adresses de l'app sont servies depuis le cache : une page inconnue garde sa vraie 404
           navigateFallbackAllowlist: [APP_ROUTE_PATTERN],
+          // « / » est la page d'accueil publique (audit 4.1), pas l'appli : servie depuis le cache sous ce nom
+          navigateFallbackDenylist: [/^\/$/],
+          directoryIndex: 'accueil.html',
           globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
           runtimeCaching: [
             {

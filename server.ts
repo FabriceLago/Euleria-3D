@@ -490,6 +490,16 @@ async function startServer() {
   app.disable('x-powered-by');
   app.set('trust proxy', 1);
 
+  // Changement de domaine (audit 4.3) : avec CANONICAL_HOST=nouveau-domaine, tout autre nom redirige en 301
+  // (même chemin conservé). Inactif tant que la variable n'est pas définie. Voir docs/changement-domaine.md
+  const CANONICAL_HOST = (process.env.CANONICAL_HOST || '').trim().toLowerCase();
+  if (CANONICAL_HOST) {
+    app.use((req, res, next) => {
+      if (req.hostname === CANONICAL_HOST || req.hostname === 'localhost') return next();
+      res.redirect(301, `https://${CANONICAL_HOST}${req.originalUrl}`);
+    });
+  }
+
   // Adresse unique : www.<domaine> → <domaine> (301), chemin et paramètres conservés
   app.use((req, res, next) => {
     if (req.hostname.startsWith('www.')) {
@@ -1801,7 +1811,8 @@ async function startServer() {
     });
     app.use(vite.middlewares);
   } else {
-    app.use(express.static(DIST_DIR));
+    // index: false — « / » n'est plus l'appli mais la page d'accueil publique (route ci-dessous)
+    app.use(express.static(DIST_DIR, { index: false }));
     // Fichier de build absent (page restée sur une ancienne version) : vraie 404, jamais la page HTML
     app.use('/assets', (_req, res) => {
       res.status(404).type('text/plain').send('Not found');
@@ -1810,7 +1821,11 @@ async function startServer() {
     app.use('/api', (_req, res) => {
       res.status(404).json({ error: 'Route introuvable.' });
     });
-    // Adresses de l'app (/, /cours/…, /quiz…) : même page, l'app lit l'adresse. Toute autre page est une vraie 404
+    // Page d'accueil publique (audit 4.1) : HTML statique, lisible sans JavaScript ; l'appli vit sous /cours/…
+    app.get('/', (_req, res) => {
+      res.sendFile(path.join(DIST_DIR, 'accueil.html'));
+    });
+    // Adresses de l'app (/cours/…, /quiz…) : même page, l'app lit l'adresse. Toute autre page est une vraie 404
     app.get(APP_ROUTE_PATTERN, (_req, res) => {
       res.sendFile(path.join(DIST_DIR, 'index.html'));
     });
