@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /api/
 
-Sitemap: https://flagoconsulting.com/sitemap.xml
+Sitemap: https://euleria3d.com/sitemap.xml
