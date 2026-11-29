@@ -1,0 +1,38 @@
+# Vérification avant mise en ligne : fusionner dans main déploie le site automatiquement (Hostinger).
+# Une PR qui casse les types, un test ou la construction du site apparaît en rouge avant la fusion.
+name: Vérification
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Types
+        run: npx tsc --noEmit
+      - name: Tests (scripts/*.check.ts)
+        run: |
+          for f in scripts/*.check.ts; do
+            echo "::group::$f"
+            npx tsx "$f"
+            echo "::endgroup::"
+          done
+      - name: Construction du site
+        run: npm run build
