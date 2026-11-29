@@ -34,3 +34,8 @@ export const createPool = () => {
 const pool = createPool();
 
 export const db = drizzle(pool, { schema });
+
+/** Surveillance : la base répond-elle ? (aucune donnée lue) */
+export async function pingDb(): Promise<void> {
+  await pool.query('select 1');
+}
