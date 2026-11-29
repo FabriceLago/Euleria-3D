@@ -35,7 +35,8 @@ Lire chaque tâche à voix haute, sans la reformuler.
 | T6 | « Combien de points as-tu maintenant ? » | Trouve les XP / le badge dans le bandeau « Ta progression » | 4.4 gamification |
 | T7 | « Envoie ce chapitre à un ami. » (sans vraiment l'envoyer) | Copie l'adresse de la page ou utilise « Partager » du navigateur | 3.5 vraies adresses |
 | T8 | Parent : « Ton enfant de 12 ans veut l'utiliser. Qu'est-ce qui te rassure ou t'inquiète ? » | Trouve la section confiance ou les pages légales | 4.2 confiance |
-| T9 | « Qui a fait ce site, et comment le contacter ? » | Trouve le nom et l'adresse de contact | 2.1, 4.2 |
+| T9 | « Qui a fait ce site, et comment le contacter ? » | Trouve les mentions légales (éditeur et contact) | 2.1, 4.2 |
+| T10 | Personne 3 (15 ans et plus) seulement, après T5 : « Crée-toi un compte avec Connexion Google. » | Compte créé ; le message « Ta progression sans compte (… XP) est maintenant sur ton compte » apparaît et les XP sont gardées | Progression vers le compte |
 
 ## Questions à la fin (notes de 1 à 5)
 
@@ -62,6 +63,7 @@ Une ligne par personne et par tâche : ✅ réussi seul · ⚠️ réussi avec h
 | T7 Partager | | | | |
 | T8 Confiance (parent) | — | | — | |
 | T9 Qui / contact | | | | |
+| T10 Créer un compte (15 ans et +) | — | — | | |
 | **Notes 1 à 5 (moyenne Q1–Q5)** | | | | |
 
 ## Après les tests
