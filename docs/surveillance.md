@@ -22,4 +22,4 @@ Un e-mail arrive quand une adresse ne répond plus, puis un autre quand elle rev
 
 - **« site » en panne** : hPanel → le site Node.js → redémarrer ; regarder les journaux du dernier déploiement.
 - **« base » seule en panne** : tableau de bord Supabase → état du projet (en pause ? incident en cours sur status.supabase.com ?).
-- Une mise en ligne ratée : voir la marche à suivre pour revenir en arrière.
+- Une mise en ligne ratée : voir `retour-arriere.md`.
