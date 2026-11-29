@@ -13,10 +13,17 @@
 Vérifier soi-même ce que voit un robot sans JavaScript :
 
 ```
-curl -s https://flagoconsulting.com/cours/svt/terminale/svt-term-meiose-brassages-genetiques | grep -E "<title>|<h1|canonical"
+curl -s https://euleria3d.com/cours/svt/terminale/svt-term-meiose-brassages-genetiques | grep -E "<title>|<h1|canonical"
 ```
 
-## 5.4 Google Search Console (à faire soi-même, après le nouveau domaine)
+## 5.4 Google Search Console — FAIT le 29/11/2026
+
+Propriété de type **Domaine** `euleria3d.com` validée par enregistrement TXT (`google-site-verification=…`, ajouté
+au DNS Hostinger, visible via dns.google). `sitemap.xml` envoyé ; indexation demandée pour l'accueil, `/cours/maths/6e` et
+`/cours/svt/terminale/svt-term-meiose-brassages-genetiques`. Reste : relire les rapports Pages et Performances après une à
+deux semaines (étape 5).
+
+Procédure suivie :
 
 À faire **sur le domaine définitif** (sinon tout est à refaire après le changement, voir `changement-domaine.md`).
 

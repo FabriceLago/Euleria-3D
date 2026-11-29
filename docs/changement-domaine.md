@@ -1,5 +1,10 @@
 # Passer à un domaine au nom d'Euleria (audit 4.3)
 
+**FAIT le 29/11/2026** : `euleria3d.com` acheté (expire le 29/11/2027), rattaché au site, HTTPS actif, `www` → domaine nu,
+domaine autorisé dans Firebase, `CANONICAL_HOST=euleria3d.com` actif. Vérifié : `https://flagoconsulting.com/cours/svt/6e`
+→ 301 vers `https://euleria3d.com/cours/svt/6e` ; canonicals et sitemap en euleria3d.com ; fenêtre de connexion Google
+ouverte sans erreur de domaine (PR #43, #44).
+
 Le code est prêt : il reste des étapes à faire **soi-même** (achat, comptes). Compter environ 30 minutes, plus la propagation DNS.
 
 ## 1. Acheter le domaine

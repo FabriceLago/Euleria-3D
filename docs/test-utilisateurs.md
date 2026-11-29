@@ -15,7 +15,7 @@ Personne ne doit connaître le projet. Les proches qui ont déjà vu le site ne 
 
 ## Règles pour l'animateur (toi)
 
-- Donner l'adresse **flagoconsulting.com** et rien d'autre : pas de démonstration avant le test.
+- Donner l'adresse **euleria3d.com** et rien d'autre : pas de démonstration avant le test.
 - Demander de **penser à voix haute** : « Dis ce que tu cherches, ce que tu comprends, ce qui t'étonne. »
 - **Ne jamais aider ni montrer**. Si la personne bloque plus de 2 minutes : noter « échec », lui donner la solution, passer à la suite.
 - Noter les phrases exactes (« je ne vois pas où… ») : ce sont les preuves les plus utiles.
