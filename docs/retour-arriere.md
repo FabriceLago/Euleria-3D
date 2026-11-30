@@ -38,7 +38,7 @@ Annuler le code ne défait pas une migration déjà appliquée. Règle pour que 
 - une migration **ajoute** seulement (nouvelle table, nouvelle colonne facultative) ; l'ancien code l'ignore sans planter ;
 - supprimer ou renommer une colonne se fait **dans un second temps**, une fois le nouveau code en ligne depuis quelques jours.
 
-Si des données ont été abîmées ou perdues : restauration depuis la sauvegarde de la nuit, voir `sauvegarde-base.md`.
+Si des données ont été abîmées ou perdues : restauration depuis la dernière sauvegarde, voir `sauvegarde-base.md`.
 
 ## 4. Après coup
 
