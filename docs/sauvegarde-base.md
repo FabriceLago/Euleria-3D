@@ -7,7 +7,7 @@
 | | |
 |---|---|
 | Quoi | Tout le schéma `public` : comptes élèves, progression, messages du chat, signalements, examens… |
-| Quand | Automatiquement chaque nuit à 02:17 UTC (GitHub Actions, workflow « Sauvegarde de la base ») ; déclenchable à la main |
+| Quand | Automatiquement une fois par jour (GitHub Actions, workflow « Sauvegarde de la base ») ; déclenchable à la main. Programmée à 02:17 UTC, mais GitHub lance les tâches planifiées avec retard : en pratique entre 10:30 et 11:45 UTC (constaté du 28 au 30 novembre 2026) |
 | Comment | `pg_dump` 17 (format custom), puis **chiffrement AES-256** (OpenSSL, PBKDF2 600 000 itérations) avant tout stockage |
 | Où | Artefacts GitHub Actions du dépôt, **chiffrés** (le dépôt est public) |
 | Combien de temps | 30 jours, puis suppression automatique |
