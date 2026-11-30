@@ -122,20 +122,20 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-8">
       <div className="pb-5 border-b border-slate-200 dark:border-slate-800 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
-          <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
-            {activeSubView === 'plan'
-              ? 'Objectifs de la semaine, fiches à revoir et chapitres prioritaires'
-              : activeSubView === 'mistakes'
-                ? 'Carnet d’erreurs intelligent · Pièges récurrents & remédiation ciblée'
-                : 'XP, badges et classement'}
-          </div>
-          <h1 className="mt-1 text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
             {activeSubView === 'plan'
               ? 'Plan de révision personnalisé'
               : activeSubView === 'mistakes'
                 ? 'Carnet d’erreurs — Mes pièges à éviter'
                 : 'Classement et badges'}
           </h1>
+          <div className="mt-1 text-xs font-medium text-slate-500 dark:text-slate-400">
+            {activeSubView === 'plan'
+              ? 'Objectifs de la semaine, fiches à revoir et chapitres prioritaires'
+              : activeSubView === 'mistakes'
+                ? 'Carnet d’erreurs intelligent · Pièges récurrents & remédiation ciblée'
+                : 'XP, badges et classement'}
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-3 self-start lg:self-auto">

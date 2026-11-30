@@ -415,12 +415,13 @@ export const ChapterWorkspace: React.FC<ChapterWorkspaceProps> = ({
       {/* En-tête de section & Sélecteur de niveau 6e -> Terminale */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-5 border-b border-slate-200 dark:border-slate-800">
         <div className="max-w-2xl">
-          <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
-            {activeGradeMeta?.cycle} · {activeGradeFocus}
-          </div>
-          <h1 className="mt-1 text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white [text-wrap:balance]">
+          {/* Titre d'abord, précision en dessous : l'œil lit l'essentiel en premier */}
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white [text-wrap:balance]">
             {activeSubjectMeta.label} · {activeGradeMeta?.label}
           </h1>
+          <div className="mt-1 text-xs font-medium text-slate-500 dark:text-slate-400">
+            {activeGradeMeta?.cycle} · {activeGradeFocus}
+          </div>
         </div>
 
         {/* Sélecteur segmenté de niveau scolaire */}
