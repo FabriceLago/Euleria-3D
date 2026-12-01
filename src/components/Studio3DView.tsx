@@ -55,12 +55,13 @@ export const Studio3DView: React.FC<Studio3DViewProps> = ({
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-5">
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
         <div>
-          <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
-            Manipulation libre des modèles scientifiques 3D
-          </div>
-          <h1 className="mt-1 text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
-            Atelier de modélisation & simulation 3D
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+            Manipuler en 3D
           </h1>
+          {/* Ce que l'atelier apporte de plus que le programme : la 3D seule, sans exercice */}
+          <p className="mt-1 text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-xl">
+            Tous les modèles du programme en accès libre : tourne-les, règle-les et lance les missions, sans exercice à rendre.
+          </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">

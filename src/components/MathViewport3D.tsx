@@ -577,7 +577,7 @@ export const MathViewport3D: React.FC<MathViewport3DProps> = ({
         <button
           type="button"
           onClick={() => setMissionsOpen(true)}
-          className="absolute top-3 sm:top-16 right-3 z-10 inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 text-white text-sm font-medium px-3 py-2 min-h-[44px] shadow-lg cursor-pointer"
+          className="absolute top-3 sm:top-[5.25rem] right-3 z-10 inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 text-white text-sm font-medium px-3 py-2 min-h-[44px] shadow-lg cursor-pointer"
         >
           <Gamepad2 className="w-4 h-4" /> Missions
         </button>

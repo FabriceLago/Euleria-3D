@@ -281,16 +281,16 @@ export const CollaborationView: React.FC<CollaborationViewProps> = ({
       )}
       <div className="pb-5 border-b border-slate-200 dark:border-slate-800 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
-          <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
-            {subView === 'duels'
-              ? 'Défis en direct · Duels à deux et mini-tournois (jusqu’à 6 joueurs)'
-              : 'Entraide entre élèves (6ᵉ à Terminale) · en direct'}
-          </div>
-          <h1 className="mt-1 text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
             {subView === 'duels'
               ? 'Duels & Tournois scientifiques en direct'
               : 'Salons d’entraide et partage 3D'}
           </h1>
+          <div className="mt-1 text-xs font-medium text-slate-500 dark:text-slate-400">
+            {subView === 'duels'
+              ? 'Défis en direct · Duels à deux et mini-tournois (jusqu’à 6 joueurs)'
+              : 'Entraide entre élèves (6ᵉ à Terminale) · en direct'}
+          </div>
         </div>
         <div className="flex flex-wrap items-center gap-3 self-start lg:self-auto">
           <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-slate-100 dark:bg-slate-800">

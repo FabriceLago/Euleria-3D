@@ -216,23 +216,27 @@ export const StudyPlanView: React.FC<StudyPlanViewProps> = ({
       {!profile && (
         <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
-            Aperçu du parcours recommandé pour la classe de{' '}
+            <span>Ton bilan (objectif de la semaine, régularité, fiches à revoir) apparaît dès tes premiers exercices, une fois connecté. En attendant, voici les chapitres conseillés en</span>{' '}
             <strong className="text-slate-900 dark:text-white">
               {gradeLabelMap.get(activePlan.gradeLevel) || activePlan.gradeLevel}
             </strong>
-            . Connecte-toi pour activer ton suivi de la semaine, tes fiches à revoir et tes priorités d’examen.
+            .
           </p>
-          <button
-            type="button"
-            onClick={onSignIn}
-            className={`px-4 py-2 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer ${ACCENT_BTN_MAP[accentColor]}`}
-          >
-            Connexion Google
-          </button>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={onSignIn}
+              className={`px-4 py-2 min-h-11 rounded-lg text-xs font-semibold whitespace-nowrap cursor-pointer ${ACCENT_BTN_MAP[accentColor]}`}
+            >
+              Connexion Google
+            </button>
+            <span className="text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">15 ans et plus</span>
+          </div>
         </div>
       )}
 
-      {/* Bandeau supérieur : Objectif hebdomadaire & Rythme 7 jours */}
+      {/* Bandeau supérieur : Objectif hebdomadaire & Rythme 7 jours (vides sans compte : masqués) */}
+      {profile && (
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
         {/* Objectif hebdomadaire */}
         <section className="lg:col-span-7 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 flex flex-col justify-between gap-4">
@@ -363,6 +367,7 @@ export const StudyPlanView: React.FC<StudyPlanViewProps> = ({
           </div>
         </section>
       </div>
+      )}
 
       {/* Corps principal : Chapitres prioritaires (7 cols) + SM-2 & Matières (5 cols) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
