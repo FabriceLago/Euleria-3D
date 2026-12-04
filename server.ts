@@ -395,6 +395,7 @@ function createRateLimiter(options: {
   keyBy?: 'ip' | 'user';
 }): express.RequestHandler {
   const hits = new Map<string, number[]>();
+  const warned = new Set<string>(); // clés déjà journalisées pendant leur blocage
   let opCount = 0;
 
   return (req, res, next) => {
@@ -406,6 +407,11 @@ function createRateLimiter(options: {
 
     const timestamps = (hits.get(key) || []).filter((ts) => ts > cutoff);
     if (timestamps.length >= options.maxRequests) {
+      // Activité suspecte : journalisée une fois par fenêtre et par clé (pas à chaque requête refusée)
+      if (!warned.has(key)) {
+        warned.add(key);
+        console.warn(`[sécurité] limite atteinte (${options.keyPrefix}) pour ${options.keyBy === 'user' && uid ? 'un élève connecté' : ip} sur ${req.method} ${req.originalUrl.split('?')[0].slice(0, 120)}`);
+      }
       const oldest = timestamps[0] || now;
       const retryAfterSec = Math.max(1, Math.ceil((oldest + options.windowMs - now) / 1000));
       res.setHeader('Retry-After', String(retryAfterSec));
@@ -414,6 +420,7 @@ function createRateLimiter(options: {
       });
     }
 
+    warned.delete(key);
     timestamps.push(now);
     hits.set(key, timestamps);
 
@@ -421,7 +428,10 @@ function createRateLimiter(options: {
     if (opCount % 200 === 0 || hits.size > 2000) {
       for (const [k, list] of hits.entries()) {
         const fresh = list.filter((ts) => ts > cutoff);
-        if (fresh.length === 0) hits.delete(k);
+        if (fresh.length === 0) {
+          hits.delete(k);
+          warned.delete(k);
+        }
         else hits.set(k, fresh);
       }
     }
@@ -489,7 +499,19 @@ function sendRouteError(res: express.Response, error: unknown, fallbackMessage: 
   return res.status(500).json({ error: fallbackMessage });
 }
 
+// Vérification des réglages au démarrage : noms seulement, jamais les valeurs.
+// On n'arrête pas le serveur (le site reste utilisable sans base, en mode invité), mais le journal le dit clairement.
+function checkEnvironment() {
+  if (!IS_PROD) return;
+  const required = ['APP_URL', 'SQL_HOST', 'SQL_DB_NAME', 'SQL_USER', 'SQL_PASSWORD'];
+  const missing = required.filter((name) => !(process.env[name] || '').trim());
+  if (missing.length) console.error(`[configuration] variables manquantes : ${missing.join(', ')}`);
+  if (process.env.NODE_ENV !== 'production') console.error('[configuration] NODE_ENV devrait valoir "production" en ligne');
+  if (process.env.SQL_ADMIN_PASSWORD) console.error('[configuration] SQL_ADMIN_PASSWORD ne doit pas être défini en production');
+}
+
 async function startServer() {
+  checkEnvironment();
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', 1);
@@ -597,6 +619,7 @@ async function startServer() {
           return res.sendStatus(204);
         }
       } else if (req.method === 'OPTIONS') {
+        console.warn(`[sécurité] origine refusée : ${origin.slice(0, 100)} (${req.ip})`);
         return res.status(403).json({ error: 'Origine non autorisée.' });
       }
     } else if (req.method === 'OPTIONS') {
@@ -604,6 +627,10 @@ async function startServer() {
     }
     next();
   });
+
+  // Filet général sur toute l'API, lectures comprises (programme, classement, salons…) contre la surcharge volontaire.
+  // Large exprès : une classe entière partage souvent une seule adresse IP derrière le réseau du collège.
+  app.use('/api', createRateLimiter({ windowMs: 60_000, maxRequests: 600, keyPrefix: 'api' }));
 
   const preferencesLimiter = createRateLimiter({ windowMs: 60_000, maxRequests: 20, keyPrefix: 'prefs' });
   const attemptLimiter = createRateLimiter({ windowMs: 60_000, maxRequests: 40, keyPrefix: 'attempt' });

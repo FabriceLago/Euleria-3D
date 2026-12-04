@@ -16,7 +16,10 @@ export const requireAuth = async (
     return res.status(401).json({ error: 'Authentification requise : jeton manquant.' });
   }
 
-  const token = authHeader.split('Bearer ')[1];
+  const token = authHeader.slice('Bearer '.length).trim();
+  if (!token || token.length > 4096) {
+    return res.status(401).json({ error: 'Authentification invalide ou expirée.' });
+  }
   try {
     const decodedToken = await adminAuth.verifyIdToken(token);
     req.user = decodedToken;
