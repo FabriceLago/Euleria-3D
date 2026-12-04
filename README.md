@@ -43,5 +43,6 @@ Les réglages de production se font dans hPanel → site Node.js → Variables d
 | Revenir en arrière | `docs/retour-arriere.md` |
 | Sauvegarde et restauration de la base | `docs/sauvegarde-base.md` |
 | Bilan de l'audit | `docs/bilan-audit.md` |
+| Audit de sécurité | `docs/securite.md` |
 | Test avec des élèves | `docs/test-utilisateurs.md` |
 | Accessibilité, performance, référencement, modération | autres fichiers de `docs/` |
