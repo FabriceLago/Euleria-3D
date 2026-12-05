@@ -10,6 +10,9 @@ export const LegalFooter: React.FC = () => (
         <a href="/" className="hover:text-slate-900 dark:hover:text-white underline-offset-2 hover:underline">
           À propos d’Euleria 3D
         </a>
+        <a href="mailto:fabricelago153@msn.com" className="hover:text-slate-900 dark:hover:text-white underline-offset-2 hover:underline">
+          Contact
+        </a>
         <a href="/mentions-legales.html" className="hover:text-slate-900 dark:hover:text-white underline-offset-2 hover:underline">
           Mentions légales
         </a>
