@@ -9,7 +9,7 @@ Périmètre : code du dépôt (serveur Express, appli React), base Supabase (con
 | Failles exploitables trouvées | **0** |
 | Faiblesses corrigées | 5 |
 | Alertes Supabase voulues, expliquées ci-dessous | 3 |
-| Actions à faire hors code | 3 (dont 1 urgente) |
+| Actions à faire hors code | 2 (+ 1 faite le 05/12) |
 
 ## Corrigé
 
@@ -30,7 +30,7 @@ Périmètre : code du dépôt (serveur Express, appli React), base Supabase (con
 | Hacher les mots de passe | Sans objet | Aucun mot de passe : la connexion passe par Google, rien n'est stocké chez nous |
 | Liens de réinitialisation qui expirent | Sans objet | Pas de mot de passe, donc pas de réinitialisation |
 | Cookies de session / protection CSRF | Sans objet | Aucun cookie : le jeton part dans l'en-tête `Authorization`, qu'un site tiers ne peut pas joindre à une requête, donc pas de CSRF possible |
-| Cacher les clés d'API | ⚠️ | Aucun secret dans le code ni dans le navigateur. **Mais** la variable d'hébergement `VITE_SUPABASE_ANON_KEY` contient une clé Supabase *secrète* (avertissement à chaque construction) : la construction la retire du site (`vite.config.ts`), elle n'a donc pas été exposée, mais elle ne doit pas rester là (voir « À faire », point 1). La clé web Firebase (`AIza…`) est publique par conception |
+| Cacher les clés d'API | ✅ | Aucun secret dans le code ni dans le navigateur. Une clé Supabase *secrète* avait été mise par erreur dans la variable d'hébergement `VITE_SUPABASE_ANON_KEY` ; la construction la retirait du site (`vite.config.ts`), elle n'a donc jamais été exposée. Remplacée par la clé publique et révoquée le 05/12/2026 (plus d'avertissement à la construction). La clé web Firebase (`AIza…`) est publique par conception |
 | Sécuriser la base | ✅ | RLS sur toutes les tables ; chaque élève ne lit que ses lignes ; `exercises` (les réponses) et les signalements du chat sont fermés au navigateur |
 | Requêtes paramétrées | ✅ | Tout passe par Drizzle ; les rares `sql\`…\`` n'insèrent que des colonnes et des nombres, envoyés en paramètres ; aucune concaténation de texte dans du SQL |
 | Valider les formulaires côté serveur | ✅ | Identifiants et noms de salon contrôlés (`Number.isInteger`, `ROOM_SLUG_REGEX`), XP importés plafonnés, âge vérifié, réponses de quiz et de missions recalculées côté serveur |
@@ -46,7 +46,7 @@ Périmètre : code du dépôt (serveur Express, appli React), base Supabase (con
 | Mode debug désactivé | ✅ | En production : pas de serveur Vite ; erreurs génériques côté navigateur, détail seulement dans le journal |
 | Fichiers exposés | ✅ | `.env`, `.git`, `server.ts`, `package.json`, `src/…`, `supabase/schema.sql`, `docs/…`, `node_modules/…` : tous en 404 (testé). Seul `dist/` est servi |
 | Secrets dans l'historique Git | ✅ | Tout l'historique scanné (clés Supabase, AWS, GitHub, OpenAI, clés privées, chaînes PostgreSQL, JWT) : **aucun secret** ; aucun fichier `.env` ou de clé n'a jamais été commité |
-| Révoquer les clés compromises | ⚠️ À faire | Aucune clé n'a fuité dans le code ni dans le site, mais la clé Supabase secrète stockée par erreur dans les variables d'hébergement doit être remplacée et révoquée (« À faire », point 1) |
+| Révoquer les clés compromises | ✅ | Aucune clé n'a fuité dans le code ni dans le site ; par précaution, la clé Supabase secrète stockée par erreur dans les variables d'hébergement a été révoquée le 05/12/2026 |
 | Dépendances vulnérables / inutiles | ✅ | 0 vulnérabilité (`@fastify/busboy` 3.2.7 en PR #59, `minimatch` 11.0.10 en PR #61) ; `@google/genai` (PR #56) et `autoprefixer` retirés |
 
 ## Alertes Supabase voulues
@@ -71,7 +71,7 @@ Périmètre : code du dépôt (serveur Express, appli React), base Supabase (con
 
 ## À faire hors code
 
-1. **Urgent : remplacer la clé Supabase secrète** : hPanel → site Node.js → Variables d'environnement → `VITE_SUPABASE_ANON_KEY` = la clé *publique* (`sb_publishable_…`, Supabase → Project Settings → API Keys), puis relancer une construction ; ensuite, dans Supabase, révoquer l'ancienne clé secrète (et en créer une nouvelle si un outil s'en sert). Vérification : l'avertissement « clé SECRÈTE » disparaît du journal de construction.
+1. ~~Remplacer la clé Supabase secrète~~ : **fait le 05/12/2026** (clé publique en place, ancienne clé révoquée, avertissement disparu du journal de construction).
 2. **Restreindre la clé web Firebase au domaine** : Google Cloud Console → projet Firebase → API et services → Identifiants → clé « Browser key » → Restrictions d'application : *Sites web* → `https://euleria3d.com/*` et `https://flagoconsulting.com/*`. Elle reste publique, mais ne servira plus depuis un autre site.
 3. **Surveiller le journal Hostinger** (hPanel → site Node.js → journaux) : chercher `[sécurité]` et `[configuration]`.
 
