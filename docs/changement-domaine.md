@@ -1,5 +1,11 @@
 # Passer à un domaine au nom d'Euleria (audit 4.3)
 
+**05/12/2026 : flagoconsulting.com abandonné.** Le site Hostinger s'appelle désormais `euleria3d.com` (site Node.js
+recréé depuis GitHub, `main` ; Node 24, build `npm run build`, entrée `server.js`). `flagoconsulting.com` n'est plus
+rattaché à Euleria et peut accueillir un autre site : la redirection 301 décrite plus bas n'existe donc plus.
+Retiré aussi des domaines autorisés de Firebase et des restrictions de la clé web. `CANONICAL_HOST=euleria3d.com`
+reste utile (www → domaine nu, adresses canoniques).
+
 **FAIT le 29/11/2026** : `euleria3d.com` acheté (expire le 29/11/2027), rattaché au site, HTTPS actif, `www` → domaine nu,
 domaine autorisé dans Firebase, `CANONICAL_HOST=euleria3d.com` actif. Vérifié : `https://flagoconsulting.com/cours/svt/6e`
 → 301 vers `https://euleria3d.com/cours/svt/6e` ; canonicals et sitemap en euleria3d.com ; fenêtre de connexion Google

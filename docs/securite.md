@@ -9,7 +9,7 @@ Périmètre : code du dépôt (serveur Express, appli React), base Supabase (con
 | Failles exploitables trouvées | **0** |
 | Faiblesses corrigées | 5 |
 | Alertes Supabase voulues, expliquées ci-dessous | 3 |
-| Actions à faire hors code | 2 (+ 1 faite le 05/12) |
+| Actions à faire hors code | 1 (+ 2 faites le 05/12) |
 
 ## Corrigé
 
@@ -72,7 +72,7 @@ Périmètre : code du dépôt (serveur Express, appli React), base Supabase (con
 ## À faire hors code
 
 1. ~~Remplacer la clé Supabase secrète~~ : **fait le 05/12/2026** (clé publique en place, ancienne clé révoquée, avertissement disparu du journal de construction).
-2. **Restreindre la clé web Firebase au domaine** : Google Cloud Console → projet Firebase → API et services → Identifiants → clé « Browser key » → Restrictions d'application : *Sites web* → `https://euleria3d.com/*` et `https://flagoconsulting.com/*`. Elle reste publique, mais ne servira plus depuis un autre site.
+2. ~~Restreindre la clé web Firebase au domaine~~ : **fait le 05/12/2026**. Clé « Browser key » limitée à `https://euleria3d.com/*`, `https://gen-lang-client-0361042234.firebaseapp.com/*` (page de connexion Google, indispensable) et `http://localhost:3000/*` (développement). Elle reste publique, mais ne sert plus depuis un autre site. `flagoconsulting.com` a aussi été retiré des domaines autorisés de Firebase Authentication.
 3. **Surveiller le journal Hostinger** (hPanel → site Node.js → journaux) : chercher `[sécurité]` et `[configuration]`.
 
 ## Limites
