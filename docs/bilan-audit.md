@@ -1,7 +1,8 @@
 # Euleria 3D — Bilan du plan de corrections
 
 Audit du 24 novembre 2026, bilan au **29 novembre 2026**. Site : **https://euleria3d.com** (l'ancien
-flagoconsulting.com redirige en 301). Chaque point reprend le critère « Validé quand » de l'audit et indique où se
+flagoconsulting.com a redirigé en 301 jusqu'au 05/12/2026 ; ce domaine sert depuis à un autre site, voir
+`docs/changement-domaine.md`). Chaque point reprend le critère « Validé quand » de l'audit et indique où se
 trouve la preuve. Les mesures « en ligne » ont été refaites le 29/11 sur le site public.
 
 **État : 29 points sur 30 faits. Reste le 3.1 (test avec 3 personnes extérieures) : kit prêt, test à faire passer.**
