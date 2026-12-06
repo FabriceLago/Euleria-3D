@@ -14,7 +14,7 @@ import {
   userProgress,
   users,
 } from './schema.ts';
-import { ALL_SEED_BADGES, ALL_SEED_CHAPTERS, ALL_SEED_ROOMS } from './curriculumData.ts';
+import { ALL_SEED_BADGES, ALL_SEED_CHAPTERS, ALL_SEED_ROOMS, type SeedExercise } from './curriculumData.ts';
 import { computeRealTimePrediction, evaluateExerciseAnswer } from '../services/predictionEngine.ts';
 import {
   buildChapterFlashcards,
@@ -44,19 +44,51 @@ export async function ensureCurriculumSeeded(): Promise<void> {
   return seedPromise;
 }
 
+async function insertMissingExercises(
+  chapterId: number,
+  seedExercises: SeedExercise[],
+  existingKeys: Set<string>
+): Promise<void> {
+  const missing = seedExercises.filter((ex) => !existingKeys.has(`${chapterId}:${ex.orderIndex}`));
+  if (missing.length === 0) return;
+  await db.insert(exercises).values(
+    missing.map((ex) => ({
+      chapterId,
+      orderIndex: ex.orderIndex,
+      exerciseType: ex.exerciseType,
+      prompt: ex.prompt,
+      hint: ex.hint,
+      optionsJson: ex.options ? JSON.stringify(ex.options) : null,
+      correctAnswer: ex.correctAnswer,
+      numericTolerance: ex.numericTolerance,
+      explanation: ex.explanation,
+      xpValue: ex.xpValue,
+    }))
+  );
+  for (const ex of missing) existingKeys.add(`${chapterId}:${ex.orderIndex}`);
+}
+
 async function runIdempotentSeed(): Promise<void> {
   try {
     const existingChapterRows = await db
-      .select({ slug: chapters.slug, orderIndex: chapters.orderIndex })
+      .select({ id: chapters.id, slug: chapters.slug, orderIndex: chapters.orderIndex })
       .from(chapters);
-    const existingOrder = new Map(existingChapterRows.map((r) => [r.slug, r.orderIndex]));
+    const existingBySlug = new Map(existingChapterRows.map((r) => [r.slug, r]));
+    // Exercices déjà en base (chapitre:numéro) : seuls les exercices ajoutés dans les données sont insérés
+    const existingExerciseKeys = new Set(
+      (await db.select({ chapterId: exercises.chapterId, orderIndex: exercises.orderIndex }).from(exercises)).map(
+        (r) => `${r.chapterId}:${r.orderIndex}`
+      )
+    );
 
     for (const ch of ALL_SEED_CHAPTERS) {
-      if (existingOrder.has(ch.slug)) {
+      const existing = existingBySlug.get(ch.slug);
+      if (existing) {
         // L'ordre des chapitres suit le programme officiel : on le recale si les données ont changé
-        if (existingOrder.get(ch.slug) !== ch.orderIndex) {
+        if (existing.orderIndex !== ch.orderIndex) {
           await db.update(chapters).set({ orderIndex: ch.orderIndex }).where(eq(chapters.slug, ch.slug));
         }
+        await insertMissingExercises(existing.id, ch.exercises, existingExerciseKeys);
         continue;
       }
 
@@ -85,27 +117,7 @@ async function runIdempotentSeed(): Promise<void> {
         (await db.select().from(chapters).where(eq(chapters.slug, ch.slug)).limit(1))[0];
 
       if (chapterRow) {
-        const existingEx = await db
-          .select({ count: sql<number>`count(*)::int` })
-          .from(exercises)
-          .where(eq(exercises.chapterId, chapterRow.id));
-
-        if ((existingEx[0]?.count ?? 0) === 0) {
-          await db.insert(exercises).values(
-            ch.exercises.map((ex) => ({
-              chapterId: chapterRow.id,
-              orderIndex: ex.orderIndex,
-              exerciseType: ex.exerciseType,
-              prompt: ex.prompt,
-              hint: ex.hint,
-              optionsJson: ex.options ? JSON.stringify(ex.options) : null,
-              correctAnswer: ex.correctAnswer,
-              numericTolerance: ex.numericTolerance,
-              explanation: ex.explanation,
-              xpValue: ex.xpValue,
-            }))
-          );
-        }
+        await insertMissingExercises(chapterRow.id, ch.exercises, existingExerciseKeys);
       }
     }
 
