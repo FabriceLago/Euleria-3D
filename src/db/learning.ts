@@ -46,11 +46,19 @@ export async function ensureCurriculumSeeded(): Promise<void> {
 
 async function runIdempotentSeed(): Promise<void> {
   try {
-    const existingChapterRows = await db.select({ slug: chapters.slug }).from(chapters);
-    const existingChapterSlugs = new Set(existingChapterRows.map((r) => r.slug));
+    const existingChapterRows = await db
+      .select({ slug: chapters.slug, orderIndex: chapters.orderIndex })
+      .from(chapters);
+    const existingOrder = new Map(existingChapterRows.map((r) => [r.slug, r.orderIndex]));
 
     for (const ch of ALL_SEED_CHAPTERS) {
-      if (existingChapterSlugs.has(ch.slug)) continue;
+      if (existingOrder.has(ch.slug)) {
+        // L'ordre des chapitres suit le programme officiel : on le recale si les données ont changé
+        if (existingOrder.get(ch.slug) !== ch.orderIndex) {
+          await db.update(chapters).set({ orderIndex: ch.orderIndex }).where(eq(chapters.slug, ch.slug));
+        }
+        continue;
+      }
 
       const insertedChapter = await db
         .insert(chapters)
