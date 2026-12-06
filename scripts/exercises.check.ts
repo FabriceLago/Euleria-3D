@@ -1,0 +1,82 @@
+// Chaque exercice a une bonne réponse que le correcteur accepte vraiment : npx tsx scripts/exercises.check.ts
+// Couvre les exercices des chapitres et les questions générées par le moteur de quiz.
+import { ALL_SEED_CHAPTERS } from '../src/db/curriculumData.ts';
+import { evaluateExerciseAnswer } from '../src/services/predictionEngine.ts';
+import { generateDynamicQuiz, type SeedChapterExerciseRef } from '../src/services/dynamicQuizEngine.ts';
+import type { ChapterItem } from '../src/types/learning.ts';
+
+type Q = {
+  exerciseType: string;
+  prompt: string;
+  options: string[] | null;
+  correctAnswer: string;
+  numericTolerance: number;
+};
+
+const errors: string[] = [];
+const norm = (s: string) => s.trim().replace(',', '.').toLowerCase();
+
+function checkQuestion(where: string, q: Q) {
+  const fail = (msg: string) => errors.push(`${where} : ${msg} — « ${q.prompt.slice(0, 70)} »`);
+  if (!q.prompt?.trim()) fail('énoncé vide');
+  if (!q.correctAnswer?.trim()) return fail('bonne réponse vide');
+  if (!evaluateExerciseAnswer(q.exerciseType, q.correctAnswer, q.correctAnswer, q.numericTolerance)) {
+    fail(`le correcteur refuse sa propre bonne réponse « ${q.correctAnswer} »`);
+  }
+  if (q.exerciseType === 'quiz') {
+    if (!q.options || q.options.length < 2) return fail('QCM sans au moins 2 options');
+    if (!q.options.includes(q.correctAnswer)) fail(`bonne réponse « ${q.correctAnswer} » absente des options`);
+    const accepted = q.options.filter((o) =>
+      evaluateExerciseAnswer(q.exerciseType, o, q.correctAnswer, q.numericTolerance)
+    );
+    if (accepted.length > 1) fail(`plusieurs options acceptées : ${accepted.join(' | ')}`);
+    if (new Set(q.options.map(norm)).size !== q.options.length) fail('options en double');
+  } else {
+    if (Number.isNaN(Number(norm(q.correctAnswer)))) {
+      fail(`réponse numérique non numérique « ${q.correctAnswer} » (l'élève doit la taper à l'identique)`);
+    }
+    if (!(q.numericTolerance >= 0)) fail(`tolérance invalide ${q.numericTolerance}`);
+  }
+}
+
+// 1. Exercices écrits à la main
+const slugs = new Set<string>();
+for (const ch of ALL_SEED_CHAPTERS) {
+  if (slugs.has(ch.slug)) errors.push(`${ch.slug} : slug en double`);
+  slugs.add(ch.slug);
+  if (ch.exercises.length === 0) errors.push(`${ch.slug} : aucun exercice`);
+  const orders = ch.exercises.map((e) => e.orderIndex);
+  if (new Set(orders).size !== orders.length) errors.push(`${ch.slug} : orderIndex d'exercice en double`);
+  ch.exercises.forEach((ex) => checkQuestion(`${ch.slug} #${ex.orderIndex}`, ex));
+}
+
+// 2. Questions générées (aléatoires : plusieurs tirages par chapitre, tous modes et difficultés)
+const chapters = ALL_SEED_CHAPTERS.map((ch, i) => ({ ...ch, id: i + 1 })) as unknown as ChapterItem[];
+const exMap = new Map<number, SeedChapterExerciseRef[]>(
+  chapters.map((ch, i) => [
+    ch.id,
+    ALL_SEED_CHAPTERS[i].exercises.map((ex) => ({ ...ex, chapterId: ch.id })),
+  ])
+);
+let generated = 0;
+for (const ch of chapters) {
+  for (const mode of ['mixte', 'qcm', 'numerique'] as const) {
+    for (const difficulty of ['decouverte', 'standard', 'defi'] as const) {
+      for (let run = 0; run < 3; run++) {
+        for (const q of generateDynamicQuiz([ch], chapters, exMap, { questionCount: 10, difficulty, mode })) {
+          generated++;
+          checkQuestion(`généré ${ch.slug} (${mode}/${difficulty}, ${q.origin})`, q);
+        }
+      }
+    }
+  }
+}
+
+const unique = [...new Set(errors)];
+if (unique.length) {
+  console.error(unique.join('\n'));
+  console.error(`\n${unique.length} problème(s)`);
+  process.exit(1);
+}
+const total = ALL_SEED_CHAPTERS.reduce((n, ch) => n + ch.exercises.length, 0);
+console.log(`exercices OK (${ALL_SEED_CHAPTERS.length} chapitres, ${total} exercices, ${generated} questions générées)`);
