@@ -204,7 +204,7 @@ export const SVT_CHAPTERS: SeedChapter[] = [
     slug: 'svt-5e-respiration-circulation-sanguine',
     subject: 'svt',
     gradeLevel: '5e',
-    orderIndex: 104,
+    orderIndex: 106,
     title: 'Respiration, effort musculaire et circulation sanguine',
     subtitle: 'Échanges O₂/CO₂, double circulation cardiaque et débit cardiaque',
     summary:
@@ -323,7 +323,7 @@ export const SVT_CHAPTERS: SeedChapter[] = [
     slug: 'svt-5e-meteo-climats-risques-naturels',
     subject: 'svt',
     gradeLevel: '5e',
-    orderIndex: 106,
+    orderIndex: 104,
     title: 'Météorologie, climats et risques géologiques',
     subtitle: 'Distinction météo / climat, courants océaniques et aléa × enjeu',
     summary:
@@ -631,7 +631,7 @@ export const SVT_CHAPTERS: SeedChapter[] = [
     slug: 'svt-3e-immunite-microorganismes-vaccins',
     subject: 'svt',
     gradeLevel: '3e',
-    orderIndex: 111,
+    orderIndex: 112,
     title: 'Micro-organismes, immunité et vaccination',
     subtitle: 'Phagocytose, lymphocytes B/T, anticorps spécifiques et mémoire immunitaire',
     summary:
@@ -696,7 +696,7 @@ export const SVT_CHAPTERS: SeedChapter[] = [
     slug: 'svt-3e-evolution-especes-selection',
     subject: 'svt',
     gradeLevel: '3e',
-    orderIndex: 112,
+    orderIndex: 111,
     title: 'Évolution des espèces et sélection naturelle',
     subtitle: 'Parenté évolutive, innovations génétiques, dérive et sélection naturelle',
     summary:
@@ -1196,7 +1196,7 @@ export const SVT_CHAPTERS: SeedChapter[] = [
     slug: 'svt-term-reflexe-myotatique-plasticite',
     subject: 'svt',
     gradeLevel: 'terminale',
-    orderIndex: 120,
+    orderIndex: 121,
     title: 'Réflexe myotatique, potentiel d’action et cortex moteur',
     subtitle: 'Codage en fréquence des PA, sommation synaptique et plasticité cérébrale',
     summary:
@@ -1257,7 +1257,7 @@ export const SVT_CHAPTERS: SeedChapter[] = [
     slug: 'svt-term-climats-passes-effet-serre',
     subject: 'svt',
     gradeLevel: 'terminale',
-    orderIndex: 121,
+    orderIndex: 120,
     title: 'Climats du passé, effet de serre et cycle du carbone',
     subtitle: 'Carottes glaciaires (δ¹⁸O), albédo, forçage radiatif et rétroactions climatiques',
     summary:

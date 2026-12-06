@@ -423,7 +423,7 @@ export const SEED_CHAPTERS: SeedChapter[] = [
   {
     slug: '5e-angles-paralleles',
     gradeLevel: '5e',
-    orderIndex: 2,
+    orderIndex: 3,
     title: 'Angles, parallélisme et triangles',
     subtitle: 'Angles alternes-internes, correspondants et somme dans le triangle',
     summary: 'Caractériser le parallélisme de deux droites par les mesures d’angles.',
@@ -473,7 +473,7 @@ export const SEED_CHAPTERS: SeedChapter[] = [
   {
     slug: '5e-prisme-cylindre',
     gradeLevel: '5e',
-    orderIndex: 3,
+    orderIndex: 2,
     title: 'Prismes droits et cylindres de révolution',
     subtitle: 'Aire de base, aire latérale et volume dans l’espace',
     summary: 'Calculer le volume d’un cylindre ou d’un prisme à partir de sa base et de sa hauteur.',
@@ -525,7 +525,7 @@ export const SEED_CHAPTERS: SeedChapter[] = [
   {
     slug: '4e-theoreme-pythagore',
     gradeLevel: '4e',
-    orderIndex: 1,
+    orderIndex: 3,
     title: 'Théorème de Pythagore en 3D',
     subtitle: 'Relations métriques dans le triangle rectangle et diagonales spatiales',
     summary: 'Relier les aires des carrés construits sur les côtés d’un triangle rectangle.',
@@ -630,7 +630,7 @@ export const SEED_CHAPTERS: SeedChapter[] = [
   {
     slug: '4e-calcul-litteral',
     gradeLevel: '4e',
-    orderIndex: 3,
+    orderIndex: 1,
     title: 'Calcul littéral et distributivité',
     subtitle: 'Modéliser des aires géométriques par des expressions algébriques',
     summary: 'Développer, factoriser et résoudre des équations du premier degré.',
@@ -1143,7 +1143,7 @@ export const SEED_CHAPTERS: SeedChapter[] = [
   {
     slug: 'term-calcul-integral',
     gradeLevel: 'terminale',
-    orderIndex: 1,
+    orderIndex: 2,
     title: 'Calcul intégral et sommes de Riemann',
     subtitle: 'Aire sous la courbe, primitives et convergence discrète',
     summary: 'Approcher une intégrale en 3D par des prismes de Riemann et calculer la valeur exacte.',
@@ -1193,7 +1193,7 @@ export const SEED_CHAPTERS: SeedChapter[] = [
   {
     slug: 'term-geometrie-espace',
     gradeLevel: 'terminale',
-    orderIndex: 2,
+    orderIndex: 1,
     title: 'Géométrie vectorielle dans l’espace 3D',
     subtitle: 'Droites paramétriques, plans normaux et distances orthogonales',
     summary: 'Modéliser des intersections droites/plans en coordonnées cartésiennes (x, y, z).',
