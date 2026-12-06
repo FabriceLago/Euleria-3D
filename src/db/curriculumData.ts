@@ -28,6 +28,9 @@ import {
   ENGLISH_GRADE_FOCUS,
   ENGLISH_ROOMS,
 } from './englishCurriculumData.ts';
+import { withExtraExercises } from './exerciseHelpers.ts';
+import { EXTRA_EXERCISES_3E } from './exercises3e.ts';
+import { EXTRA_EXERCISES_TERMINALE } from './exercisesTerminale.ts';
 
 export type SubjectKey =
   | 'mathematics'
@@ -1369,14 +1372,10 @@ export const SEED_ROOMS = [
   },
 ];
 
-export const ALL_SEED_CHAPTERS: SeedChapter[] = [
-  ...SEED_CHAPTERS,
-  ...PHYSICS_CHAPTERS,
-  ...SVT_CHAPTERS,
-  ...HG_CHAPTERS,
-  ...FRENCH_CHAPTERS,
-  ...ENGLISH_CHAPTERS,
-];
+export const ALL_SEED_CHAPTERS: SeedChapter[] = withExtraExercises(
+  [...SEED_CHAPTERS, ...PHYSICS_CHAPTERS, ...SVT_CHAPTERS, ...HG_CHAPTERS, ...FRENCH_CHAPTERS, ...ENGLISH_CHAPTERS],
+  { ...EXTRA_EXERCISES_3E, ...EXTRA_EXERCISES_TERMINALE }
+);
 export const EXAM_BADGES = [
   {
     slug: 'laureat-examen',

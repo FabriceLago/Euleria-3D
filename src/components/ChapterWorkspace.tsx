@@ -43,6 +43,7 @@ import type {
   ThemeMode,
 } from '../types/learning.ts';
 import type { PrintableDocument } from '../utils/printExport.tsx';
+import { stableShuffle } from '../utils/stableShuffle.ts';
 import { Viewport3D } from './Viewport3D.tsx';
 import type { MissionResult } from '../missions/types.ts';
 import { ChapterStudyDeck } from './ChapterStudyDeck.tsx';
@@ -198,6 +199,11 @@ export const ChapterWorkspace: React.FC<ChapterWorkspaceProps> = ({
   const activeChapterProg = activeChapter ? progressMap.get(activeChapter.id) : undefined;
   const estimatedRate = feedback?.prediction?.predictedSuccessRate ?? activeChapterProg?.predictedSuccessRate ?? null;
   const activeExercise = activeChapter?.exercises[activeExerciseIdx] || null;
+  // Les données placent la bonne réponse en premier : on mélange, toujours dans le même ordre pour un exercice donné
+  const shownOptions = useMemo(
+    () => (activeExercise?.options ? stableShuffle(activeExercise.options, activeExercise.prompt) : null),
+    [activeExercise]
+  );
 
   const handleSubmitAnswer = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -626,9 +632,9 @@ export const ChapterWorkspace: React.FC<ChapterWorkspaceProps> = ({
                   {activeExercise.prompt}
                 </p>
 
-                {activeExercise.options ? (
+                {shownOptions ? (
                   <div className="space-y-2">
-                    {activeExercise.options.map((opt) => {
+                    {shownOptions.map((opt) => {
                       const chosen = answerInput === opt;
                       return (
                         <button

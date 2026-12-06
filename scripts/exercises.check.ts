@@ -4,6 +4,9 @@ import { ALL_SEED_CHAPTERS } from '../src/db/curriculumData.ts';
 import { evaluateExerciseAnswer } from '../src/services/predictionEngine.ts';
 import { generateDynamicQuiz, type SeedChapterExerciseRef } from '../src/services/dynamicQuizEngine.ts';
 import type { ChapterItem } from '../src/types/learning.ts';
+import { EXTRA_EXERCISES_3E } from '../src/db/exercises3e.ts';
+import { EXTRA_EXERCISES_TERMINALE } from '../src/db/exercisesTerminale.ts';
+import { stableShuffle } from '../src/utils/stableShuffle.ts';
 
 type Q = {
   exerciseType: string;
@@ -49,6 +52,21 @@ for (const ch of ALL_SEED_CHAPTERS) {
   if (new Set(orders).size !== orders.length) errors.push(`${ch.slug} : orderIndex d'exercice en double`);
   ch.exercises.forEach((ex) => checkQuestion(`${ch.slug} #${ex.orderIndex}`, ex));
 }
+
+// 1 bis. Exercices ajoutés : chaque slug existe, et la 3ᵉ et la Terminale ont au moins 10 exercices par chapitre
+for (const slug of Object.keys({ ...EXTRA_EXERCISES_3E, ...EXTRA_EXERCISES_TERMINALE })) {
+  if (!slugs.has(slug)) errors.push(`exercices ajoutés pour un chapitre inconnu : ${slug}`);
+}
+for (const ch of ALL_SEED_CHAPTERS) {
+  if ((ch.gradeLevel === '3e' || ch.gradeLevel === 'terminale') && ch.exercises.length < 10) {
+    errors.push(`${ch.slug} : ${ch.exercises.length} exercices (10 attendus en 3ᵉ et Terminale)`);
+  }
+}
+
+// 1 ter. L’affichage mélange les options : la bonne réponse ne doit pas rester presque toujours en tête
+const qcms = ALL_SEED_CHAPTERS.flatMap((ch) => ch.exercises.filter((e) => e.options));
+const firstShown = qcms.filter((e) => stableShuffle(e.options!, e.prompt)[0] === e.correctAnswer).length;
+if (firstShown > qcms.length * 0.4) errors.push(`bonne réponse affichée en premier dans ${firstShown}/${qcms.length} QCM`);
 
 // 2. Questions générées (aléatoires : plusieurs tirages par chapitre, tous modes et difficultés)
 const chapters = ALL_SEED_CHAPTERS.map((ch, i) => ({ ...ch, id: i + 1 })) as unknown as ChapterItem[];
