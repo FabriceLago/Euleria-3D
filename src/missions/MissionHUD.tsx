@@ -88,16 +88,30 @@ export const MissionHUD: React.FC<MissionHUDProps> = (p) => {
   return (
     <>
       <div className={`absolute inset-x-3 top-3 z-20 p-3 ${panel}`}>
-        <div className="flex items-start gap-3">
-          <div className="flex-1 min-w-0">
-            <div className="text-xs text-slate-500 dark:text-slate-400">
-              {LEVEL_LABEL[active.level]}
-              {/* séparateur et compteur dans deux nœuds texte : « Manche {0}/{1} » reste traduisible */}
-              {run.rounds.length > 1 && <span> · {`Manche ${Math.min(run.round + 1, run.rounds.length)}/${run.rounds.length}`}</span>}
-            </div>
-            <p className="text-base font-semibold text-slate-900 dark:text-white">{round.prompt}</p>
+        {/* en-tête sur une ligne, consigne sur toute la largeur : sur téléphone, une colonne étroite cachait la scène */}
+        <div className="flex items-center gap-3">
+          <div className="flex-1 min-w-0 text-xs text-slate-500 dark:text-slate-400">
+            {LEVEL_LABEL[active.level]}
+            {/* séparateur et compteur dans deux nœuds texte : « Manche {0}/{1} » reste traduisible */}
+            {run.rounds.length > 1 && <span> · {`Manche ${Math.min(run.round + 1, run.rounds.length)}/${run.rounds.length}`}</span>}
+          </div>
+          {p.timeLeftS !== null && (
+            <span className="inline-flex items-center gap-1 font-mono tabular-nums text-sm text-slate-700 dark:text-slate-200">
+              <Timer className="w-4 h-4" />
+              {Math.max(0, Math.ceil(p.timeLeftS))} s
+            </span>
+          )}
+          <button type="button" onClick={p.onToggleSound} className={`${btn} px-2`} aria-label={p.soundOn ? 'Couper le son' : 'Activer le son'}>
+            {p.soundOn ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+          </button>
+          <button type="button" onClick={p.onQuit} className={`${btn} px-2`} aria-label="Quitter la mission">
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+        <div>
+            <p className="text-sm sm:text-base font-semibold text-slate-900 dark:text-white">{round.prompt}</p>
             {active.kind === 'identify' && run.phase === 'playing' && (
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Au clavier : touches 1, 2, 3… de gauche à droite</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 pointer-coarse:hidden">Au clavier : touches 1, 2, 3… de gauche à droite</p>
             )}
             {active.kind === 'identify' && active.level === 1 && run.phase === 'playing' && (
               <p className="text-xs text-indigo-600 dark:text-indigo-300 mt-1">
@@ -122,19 +136,6 @@ export const MissionHUD: React.FC<MissionHUDProps> = (p) => {
               </ul>
             )}
             {p.showHint && <p className="text-xs text-amber-700 dark:text-amber-300 mt-1">{active.hint}</p>}
-          </div>
-          {p.timeLeftS !== null && (
-            <span className="inline-flex items-center gap-1 font-mono tabular-nums text-sm text-slate-700 dark:text-slate-200">
-              <Timer className="w-4 h-4" />
-              {Math.max(0, Math.ceil(p.timeLeftS))} s
-            </span>
-          )}
-          <button type="button" onClick={p.onToggleSound} className={`${btn} px-2`} aria-label={p.soundOn ? 'Couper le son' : 'Activer le son'}>
-            {p.soundOn ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
-          </button>
-          <button type="button" onClick={p.onQuit} className={`${btn} px-2`} aria-label="Quitter la mission">
-            <X className="w-4 h-4" />
-          </button>
         </div>
       </div>
 
@@ -146,6 +147,16 @@ export const MissionHUD: React.FC<MissionHUDProps> = (p) => {
         )}
         {run.phase === 'playing' && (
           <>
+            {/* légende des objets numérotés : en bas, la consigne en haut couvre déjà la scène sur téléphone */}
+            {active.legend && (
+              <ol className="w-full flex flex-wrap justify-center gap-1 text-xs">
+                {active.legend.map((name, i) => (
+                  <li key={name} className={`whitespace-nowrap rounded-lg px-2 py-0.5 ${panel}`}>
+                    <span className="font-mono font-semibold">{i + 1}</span> <span>{name}</span>
+                  </li>
+                ))}
+              </ol>
+            )}
             {!p.showHint && (
               <button type="button" onClick={p.onHint} className={`${btn} ${panel}`}>
                 <Lightbulb className="w-4 h-4" /> Indice

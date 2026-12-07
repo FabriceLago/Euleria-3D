@@ -1903,7 +1903,7 @@ export class MathSceneEngine {
   }
 
   /** Étiquette de texte toujours lisible (face caméra, devant le modèle), traduite dans la langue de la page. */
-  private addLabel(text: string, x: number, y: number, z: number, size = 0.2) {
+  private addLabel(text: string, x: number, y: number, z: number, size = 0.2): THREE.Sprite | undefined {
     const label = this.translate(text);
     const font = '600 44px system-ui, -apple-system, "Segoe UI", sans-serif';
     const canvas = document.createElement('canvas');
@@ -1938,13 +1938,14 @@ export class MathSceneEngine {
     sprite.renderOrder = 10;
     sprite.visible = this.labelsVisible;
     this.modelGroup.add(sprite);
+    return sprite;
   }
 
-  /** Masque les étiquettes (missions « touche l'élément… » : elles donneraient la réponse). */
+  /** Masque les noms (missions « touche l'élément… » : ils donneraient la réponse) ; les numéros touchables restent. */
   public setLabelsVisible(visible: boolean) {
     this.labelsVisible = visible;
     this.modelGroup.traverse((o) => {
-      if ((o as THREE.Sprite).isSprite) o.visible = visible;
+      if ((o as THREE.Sprite).isSprite) o.visible = visible || !!o.userData.pickTag;
     });
   }
 
@@ -1955,10 +1956,11 @@ export class MathSceneEngine {
     this.raycaster.setFromCamera(this.pointerNdc, this.camera);
     const tagged: THREE.Object3D[] = [];
     this.modelGroup.traverse((o) => {
-      if (o.userData.tag) tagged.push(o);
+      // pickTag : étiquette touchable au nom d'un objet (le numéro d'un poteau), hors de listTags/findByTag
+      if (o.userData.tag || o.userData.pickTag) tagged.push(o);
     });
     const hit = this.raycaster.intersectObjects(tagged, false)[0];
-    return hit ? String(hit.object.userData.tag) : null;
+    return hit ? String(hit.object.userData.tag ?? hit.object.userData.pickTag) : null;
   }
 
   public findByTag(tag: string): THREE.Object3D | null {
@@ -4925,6 +4927,9 @@ export class MathSceneEngine {
           pillar.castShadow = true;
           pillar.userData.tag = `step-${i}`;
           this.modelGroup.add(pillar);
+          // numéro touchable devant la colonne (légende des missions : la consigne cache le haut de la scène)
+          const num = this.addLabel(String(i + 1), x, 0.4, 0.35, 0.19);
+          if (num) Object.assign(num, { visible: true }).userData.pickTag = `step-${i}`;
         }
         const stageNames: Record<number, string[]> = {
           3: ['Début', 'Nœud', 'Dénouement'],
@@ -5246,8 +5251,13 @@ export class MathSceneEngine {
         const arc = new THREE.Mesh(new THREE.TubeGeometry(bridge, 24, 0.04, 10, false), accentMat);
         this.modelGroup.add(arc);
         const tenseNames = ['Present Simple', 'Present Continuous', 'Past Simple', 'Present Perfect', 'Future', 'Past Perfect'];
-        // seul le temps actif est nommé : six noms longs sur un rail de 4 unités se chevauchent forcément
+        // six noms longs sur 4 unités : trois hauteurs en quinconce (même hauteur = 3 poteaux d'écart, pas de chevauchement)
+        // seul le temps actif est nommé (six noms longs se chevauchent) ; les poteaux sont numérotés (légende des missions)
         this.addLabel(tenseNames[tenseIdx - 1], xs[tenseIdx - 1], 0.14 + 1.55 + 0.95 + explode * 0.3, 0, 0.22);
+        xs.forEach((x, i) => {
+          const num = this.addLabel(String(i + 1), x, 0.5, 0.25, 0.19);
+          if (num) Object.assign(num, { visible: true }).userData.pickTag = `tense-${i + 1}`; // toucher le numéro = toucher le poteau
+        });
         this.addLabel('Past ← → Future', 0, 0.12, 0.85, 0.16);
         break;
       }
