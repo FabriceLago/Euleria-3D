@@ -42,3 +42,14 @@ const xml = renderSitemap('https://exemple.test');
 assert.equal((xml.match(/<loc>/g) || []).length, 174);
 assert.ok(xml.includes('<loc>https://exemple.test/cours/anglais/terminale</loc>'));
 console.log(`seoPages OK — ${pages.length} pages de l'appli, titres et descriptions uniques`);
+
+// Titre d'onglet traduit côté client (dictionnaire réel) ; sans traducteur, le serveur garde le français.
+{
+  const { makeTextTranslator } = await import('../src/i18n/core.ts');
+  const { default: en } = await import('../src/i18n/locales/en.json', { with: { type: 'json' } });
+  const tr = makeTextTranslator(en as Record<string, string>, 'en');
+  const title = (p: string) => seoForPath(p, (s) => tr(s) ?? s)!.title;
+  for (const p of ['/cours/maths/6e/6e-fractions-partage', '/cours/svt/terminale', '/quiz', '/cours/maths/6e/chapitre-inexistant'])
+    assert.notEqual(title(p), seoForPath(p)!.title, `titre traduit en anglais : ${p}`);
+  console.log('titres EN :', ['/cours/maths/6e/6e-fractions-partage', '/cours/svt/terminale', '/quiz', '/atelier-3d'].map(title).join(' / '));
+}

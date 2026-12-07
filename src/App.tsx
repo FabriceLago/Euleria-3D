@@ -1,4 +1,4 @@
-import React, { Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { lazyWithReload } from './utils/lazyWithReload.ts';
 import { AgeGate } from './components/AgeGate.tsx';
 import { LegalFooter } from './components/LegalFooter.tsx';
@@ -31,7 +31,7 @@ import {
   updateSupabasePreferences,
 } from './lib/supabase.ts';
 import { ALL_SEED_CHAPTERS, ALL_SEED_ROOMS as RAW_SEED_ROOMS } from './db/curriculumData.ts';
-import { translateDeep } from './i18n/core.ts';
+import { makeTextTranslator, translateDeep } from './i18n/core.ts';
 import { useI18n } from './i18n/I18nProvider.tsx';
 import type {
   AccentColor,
@@ -97,7 +97,8 @@ function buildLocalCurriculum(): ChapterItem[] {
 }
 
 const PlatformShell: React.FC = () => {
-  const { dict, t } = useI18n();
+  const { dict, lang, t } = useI18n();
+  const translateText = useMemo(() => makeTextTranslator(dict, lang), [dict, lang]);
   const ALL_SEED_ROOMS = translateDeep(RAW_SEED_ROOMS, dict);
   const {
     firebaseUser,
@@ -526,13 +527,13 @@ const PlatformShell: React.FC = () => {
         : { section: activeSection };
     const path = toPath(target);
     // Titre de l'onglet = celui envoyé par le serveur pour cette adresse (audit 5.3)
-    const seoTitle = seoForPath(path)?.title;
+    const seoTitle = seoForPath(path, (s) => translateText(s) ?? s)?.title;
     if (seoTitle) document.title = seoTitle;
     if (path === window.location.pathname) return;
     const current = parsePath(window.location.pathname);
     const isNewPage = current?.section !== target.section || (current?.chapterSlug ?? null) !== (target.chapterSlug ?? null);
     window.history[isNewPage ? 'pushState' : 'replaceState'](null, '', path);
-  }, [activeSection, selectedSubject, selectedGrade, selectedChapter?.slug]);
+  }, [activeSection, selectedSubject, selectedGrade, selectedChapter?.slug, translateText]);
 
   // Bouton retour / avancer du navigateur
   useEffect(() => {

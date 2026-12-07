@@ -77,7 +77,8 @@ const SECTIONS: Record<string, { title: string; description: string; index: bool
 };
 
 /** Page correspondant à une adresse de l'appli ; null si l'adresse n'en est pas une (la page d'accueil est statique). */
-export function seoForPath(pathname: string): SeoPage | null {
+/** `t` traduit le titre (onglet du navigateur côté client) ; le serveur garde le français. */
+export function seoForPath(pathname: string, t: (s: string) => string = (s) => s): SeoPage | null {
   const route = parsePath(pathname);
   if (!route || pathname === '/') return null;
 
@@ -85,7 +86,7 @@ export function seoForPath(pathname: string): SeoPage | null {
     const s = SECTIONS[route.section];
     return {
       status: 200,
-      title: s.title,
+      title: t(s.title),
       description: s.description,
       canonicalPath: toPath({ section: route.section }),
       index: s.index,
@@ -105,10 +106,10 @@ export function seoForPath(pathname: string): SeoPage | null {
 
   if (route.chapterSlug) {
     const ch = list.find((c) => c.slug === route.chapterSlug);
-    if (!ch) return { status: 404, title: `Page introuvable | ${SITE}`, description: '', canonicalPath: pathname, index: false, bodyHtml: '' };
+    if (!ch) return { status: 404, title: t(`Page introuvable | ${SITE}`), description: '', canonicalPath: pathname, index: false, bodyHtml: '' };
     return {
       status: 200,
-      title: `${ch.title} — ${subjectLabel(subject)} ${gradeLabel(grade)} | ${SITE}`,
+      title: `${t(ch.title)} — ${t(subjectLabel(subject))} ${t(gradeLabel(grade))} | ${SITE}`,
       description: clip(`${ch.summary} Modèle 3D interactif et exercices corrigés, gratuit.`),
       canonicalPath: toPath({ section: 'curriculum', subject, grade, chapterSlug: ch.slug }),
       index: true,
@@ -128,7 +129,7 @@ export function seoForPath(pathname: string): SeoPage | null {
   const titles = list.map((c) => c.title).join(', ');
   return {
     status: 200,
-    title: `${subjectLabel(subject)} ${gradeLabel(grade)} : ${list.length} chapitres en 3D | ${SITE}`,
+    title: t(`${subjectLabel(subject)} ${gradeLabel(grade)} : ${list.length} chapitres en 3D | ${SITE}`),
     description: clip(`${subjectLabel(subject)} en ${gradeLabel(grade)} : ${titles}. Modèles 3D interactifs et exercices corrigés, gratuit.`),
     canonicalPath: toPath({ section: 'curriculum', subject, grade }),
     index: true,
