@@ -43,6 +43,8 @@ export interface MissionDef {
   goal?: (p: MissionParams) => boolean;
   solution?: Partial<MissionParams>;
   targetTag?: string;
+  /** identify : nom de chaque objet numéroté dans la scène (1, 2, 3… de gauche à droite) */
+  legend?: string[];
   /** niveau 3 : série de manches tirées au hasard */
   rounds?: (rand: () => number) => MissionRound[];
   timeLimitS?: number;

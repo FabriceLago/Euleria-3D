@@ -27,6 +27,7 @@ export const narratifMissions: MissionDef[] = [
   },
   {
     id: 'narratif-3', preset: 'fr_narrative_3d', level: 3, kind: 'identify',
+    legend: ['Situation initiale', 'Élément perturbateur', 'Péripéties', 'Élément de résolution', 'Situation finale'],
     prompt: 'Schéma narratif chrono',
     hint: 'Début, rupture, aventures, solution, fin.',
     start: { a: 5, b: 4, c: 1 }, timeLimitS: 60,

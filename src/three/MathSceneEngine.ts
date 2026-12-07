@@ -1903,7 +1903,7 @@ export class MathSceneEngine {
   }
 
   /** Étiquette de texte toujours lisible (face caméra, devant le modèle), traduite dans la langue de la page. */
-  private addLabel(text: string, x: number, y: number, z: number, size = 0.2) {
+  private addLabel(text: string, x: number, y: number, z: number, size = 0.2): THREE.Sprite | undefined {
     const label = this.translate(text);
     const font = '600 44px system-ui, -apple-system, "Segoe UI", sans-serif';
     const canvas = document.createElement('canvas');
@@ -1932,19 +1932,20 @@ export class MathSceneEngine {
     const sprite = new THREE.Sprite(
       new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false, toneMapped: false, fog: false })
     );
-    size *= 1.35; // lisible sur téléphone (vérifié à 390 px de large)
+    size = Math.max(size, 0.19) * 1.35; // lisible sur téléphone : en dessous de 0,19 le texte devient illisible
     sprite.scale.set((size * w) / h, size, 1);
     sprite.position.set(x, y, z);
     sprite.renderOrder = 10;
     sprite.visible = this.labelsVisible;
     this.modelGroup.add(sprite);
+    return sprite;
   }
 
-  /** Masque les étiquettes (missions « touche l'élément… » : elles donneraient la réponse). */
+  /** Masque les noms (missions « touche l'élément… » : ils donneraient la réponse) ; les numéros touchables restent. */
   public setLabelsVisible(visible: boolean) {
     this.labelsVisible = visible;
     this.modelGroup.traverse((o) => {
-      if ((o as THREE.Sprite).isSprite) o.visible = visible;
+      if ((o as THREE.Sprite).isSprite) o.visible = visible || !!o.userData.pickTag;
     });
   }
 
@@ -1955,10 +1956,11 @@ export class MathSceneEngine {
     this.raycaster.setFromCamera(this.pointerNdc, this.camera);
     const tagged: THREE.Object3D[] = [];
     this.modelGroup.traverse((o) => {
-      if (o.userData.tag) tagged.push(o);
+      // pickTag : étiquette touchable au nom d'un objet (le numéro d'un poteau), hors de listTags/findByTag
+      if (o.userData.tag || o.userData.pickTag) tagged.push(o);
     });
     const hit = this.raycaster.intersectObjects(tagged, false)[0];
-    return hit ? String(hit.object.userData.tag) : null;
+    return hit ? String(hit.object.userData.tag ?? hit.object.userData.pickTag) : null;
   }
 
   public findByTag(tag: string): THREE.Object3D | null {
@@ -2304,7 +2306,7 @@ export class MathSceneEngine {
         this.addLabel(`cos θ = ${fr1(Math.cos(rad))}`, px / 2, cy - 0.32, 0, 0.18);
         this.addLabel(`sin θ = ${fr1(Math.sin(rad))}`, px + (px >= 0 ? 0.75 : -0.75), (cy + py) / 2, 0, 0.18);
         this.addLabel(`θ = ${Math.round(a)}°`, 0.45, cy + 0.3, 0, 0.18);
-        this.addLabel('Cercle trigonométrique', 0, cy + radius + 0.45, 0, 0.18);
+        this.addLabel('Cercle trigonométrique', 1.6, 0.1, 1.6, 0.18);
         break;
       }
 
@@ -2410,7 +2412,7 @@ export class MathSceneEngine {
           this.modelGroup.add(bar);
         }
         const topY = b * (0.28 * upper * upper + 0.35) + 0.1;
-        this.addLabel(`Aire ≈ somme de ${n} rectangles`, 0, topY + 0.6, 0, 0.2);
+        this.addLabel(`Aire ≈ somme de ${n} rectangles`, 0.5, 0.1, 2.3, 0.2);
         this.addLabel('Courbe de f', startX + widthTotal - 0.4, topY + 0.25, 0, 0.17);
         this.addLabel('Borne 0', startX, 0.05, 0.85, 0.16);
         this.addLabel(`Borne ${fr1(upper)}`, startX + widthTotal, 0.05, 0.85, 0.16);
@@ -3091,7 +3093,7 @@ export class MathSceneEngine {
           });
         }
         const molName = molIdx === 1 ? 'Eau H₂O : molécule coudée' : molIdx === 2 ? 'Dioxyde de carbone CO₂ : linéaire' : 'Méthane CH₄ : tétraédrique';
-        this.addLabel(molName, 0, centerY + bondLen + 0.9, 0, 0.22);
+        this.addLabel(molName, 1.8, 0.15, 1.8, 0.22);
         if (molIdx === 1) this.addLabel(`Angle H–O–H : ${Math.round(Math.min(180, Math.max(70, b)))}°`, 0, centerY - bondLen - 0.35, 0, 0.17);
         this.addLabel('Rouge = O · Blanc = H · Noir = C', 0, 0.15, 1.9, 0.16);
         break;
@@ -3164,10 +3166,10 @@ export class MathSceneEngine {
             this.modelGroup.add(eMesh);
           }
         });
-        this.addLabel(`Noyau : ${z} protons, ${n} neutrons`, 0, centerY + 2.85, 0, 0.2);
+        this.addLabel(`Noyau : ${z} protons, ${n} neutrons`, 1.35, 0.15, 1.35, 0.2);
         this.addLabel('Couche K', 1.75, centerY + 0.45, 0, 0.15);
-        if (z > 2) this.addLabel('Couche L', 2.7, centerY + 0.75, 0, 0.15);
-        this.addLabel(`Rouge = proton · Gris = neutron · Bleu = électron (${z})`, 0, 0.15, 2.7, 0.15);
+        if (z > 2) this.addLabel('Couche L', 2.2, centerY + 1.0, 0, 0.15);
+        this.addLabel(`Rouge = proton · Gris = neutron · Bleu = électron (${z})`, 1.9, 0.15, 1.9, 0.15);
         break;
       }
 
@@ -3578,7 +3580,7 @@ export class MathSceneEngine {
             tiltZ: 0.1,
           });
         }
-        this.addLabel(isPlant ? 'Cellule végétale' : 'Cellule animale', 0, isPlant ? 2.2 : cellR * 1.6, 0, 0.22);
+        this.addLabel(isPlant ? 'Cellule végétale' : 'Cellule animale', 1.75, 0.1, 1.75, 0.22);
         this.addLabel('Noyau', nucGroup.position.x, nucGroup.position.y + 0.85, nucGroup.position.z, 0.17);
         this.addLabel(`Mitochondries (${mitoCount})`, 1.5, 0.95 + explode * 0.25, 0, 0.15);
         this.addLabel('Membrane', -cellR - 0.2, 1.0, 0, 0.15);
@@ -3669,7 +3671,7 @@ export class MathSceneEngine {
         base.position.y = 0.08;
         base.receiveShadow = true;
         this.modelGroup.add(base);
-        this.addLabel(isRep ? 'ADN en réplication' : 'Double hélice d’ADN', 0, totalH + 0.75, 0, 0.22);
+        this.addLabel(isRep ? 'ADN en réplication' : 'Double hélice d’ADN', 1.6, 0.1, 1.6, 0.22);
         this.addLabel('Vert A – Jaune T · Bleu G – Rose C', 0, 0.12, 1.55, 0.16);
         this.addLabel(`${pairs} paires de bases`, 1.55, totalH * 0.45, 0, 0.16);
         this.addLabel('Brins (sucre + phosphate)', -1.65, totalH * 0.7, 0, 0.15);
@@ -3796,7 +3798,7 @@ export class MathSceneEngine {
           this.modelGroup.add(bar);
           this.addLabel(`Déplacement ≈ ${driftKm} km`, -2.2 + len / 2, 2.95, 1.4, 0.15);
         }
-        this.addLabel('Manteau (asthénosphère)', 0, 0.45, 1.5, 0.15);
+        this.addLabel('Manteau (asthénosphère)', -1.7, 0.45, 1.5, 0.15);
         if (mode === 1) {
           this.addLabel('Dorsale : les plaques s’écartent', 0, 2.2, 0, 0.18);
           this.addLabel('Océan', 1.8, 1.9, 0, 0.15);
@@ -4382,7 +4384,7 @@ export class MathSceneEngine {
           }
         }
         this.addLabel('Centre-ville : quartier d’affaires', 0, 2.55 * hMult + 0.6, 0, 0.17);
-        this.addLabel(`Population urbaine : ${Math.round(urbanPct)} %`, 0, 0.15, 3.15, 0.15);
+        this.addLabel(`Population urbaine : ${Math.round(urbanPct)} %`, 2.2, 0.15, 2.2, 0.15);
         this.addLabel(tier > 1 ? `Rocades : ${tier}` : 'Rocade', 1.25 + (tier - 1) * 0.65, 0.45, 0, 0.14);
         this.addLabel('Périurbain : pavillons et espaces verts', -2.25, 0.85, 0, 0.14);
         break;
@@ -4889,8 +4891,8 @@ export class MathSceneEngine {
           const names =
             mode === 1
               ? ['Sujet', 'COD', 'COI', 'CC de lieu', 'CC de temps', 'Attribut', 'Compl. du nom', 'CC de manière']
-              : ['Principale', 'Sub. relative', 'Sub. complétive', 'Sub. circonstancielle', 'Coordonnée', 'Juxtaposée', 'Sub. infinitive', 'Sub. participiale'];
-          this.addLabel(names[i], x, 0.14 + h + 0.2 + (i % 2) * 0.28, z, 0.16);
+              : null; // propositions : numérotées, car leur nature dépend de la phrase (« que tu as raison » est une complétive, pas une relative)
+          this.addLabel(names ? names[i] : `Proposition ${i + 1}`,x, 0.14 + h + 0.2 + (i % 2) * 0.28, z, 0.16);
         }
         this.addLabel(mode === 1 ? 'Verbe (noyau de la phrase)' : 'Verbe principal', 0, 2.65 + explode * 0.35, 0, 0.2);
         break;
@@ -4925,6 +4927,9 @@ export class MathSceneEngine {
           pillar.castShadow = true;
           pillar.userData.tag = `step-${i}`;
           this.modelGroup.add(pillar);
+          // numéro touchable devant la colonne (légende des missions : la consigne cache le haut de la scène)
+          const num = this.addLabel(String(i + 1), x, 0.4, 0.35, 0.19);
+          if (num) Object.assign(num, { visible: true }).userData.pickTag = `step-${i}`;
         }
         const stageNames: Record<number, string[]> = {
           3: ['Début', 'Nœud', 'Dénouement'],
@@ -5246,9 +5251,12 @@ export class MathSceneEngine {
         const arc = new THREE.Mesh(new THREE.TubeGeometry(bridge, 24, 0.04, 10, false), accentMat);
         this.modelGroup.add(arc);
         const tenseNames = ['Present Simple', 'Present Continuous', 'Past Simple', 'Present Perfect', 'Future', 'Past Perfect'];
-        tenseNames.forEach((name, i) => {
-          const h = i + 1 === tenseIdx ? 1.55 : 0.72;
-          this.addLabel(name, xs[i], 0.14 + h + (i + 1 === tenseIdx ? 0.85 : 0.3 + (i % 2) * 0.3), 0, 0.14);
+        // six noms longs sur 4 unités : trois hauteurs en quinconce (même hauteur = 3 poteaux d'écart, pas de chevauchement)
+        // seul le temps actif est nommé (six noms longs se chevauchent) ; les poteaux sont numérotés (légende des missions)
+        this.addLabel(tenseNames[tenseIdx - 1], xs[tenseIdx - 1], 0.14 + 1.55 + 0.95 + explode * 0.3, 0, 0.22);
+        xs.forEach((x, i) => {
+          const num = this.addLabel(String(i + 1), x, 0.5, 0.25, 0.19);
+          if (num) Object.assign(num, { visible: true }).userData.pickTag = `tense-${i + 1}`; // toucher le numéro = toucher le poteau
         });
         this.addLabel('Past ← → Future', 0, 0.12, 0.85, 0.16);
         break;

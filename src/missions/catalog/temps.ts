@@ -32,6 +32,7 @@ export const tempsMissions: MissionDef[] = [
   },
   {
     id: 'temps-3', preset: 'en_tense_3d', level: 3, kind: 'identify',
+    legend: ['Present Simple', 'Present Continuous', 'Past Simple', 'Present Perfect', 'Future', 'Past Perfect'],
     prompt: 'Temps anglais chrono',
     hint: 'Cherche les marqueurs : every, now, last, since, tomorrow, already.',
     start: { a: 1, b: 8, c: 1 }, timeLimitS: 60,

@@ -228,6 +228,8 @@ export const MathViewport3D: React.FC<MathViewport3DProps> = ({
     applyStart({ ...m.start, ...r.rounds[0].start });
     handleCameraChange('perspective');
     engine.setOrbitEnabled(false);
+    // Sur téléphone, la consigne (en haut de la scène) restait sous l'en-tête collant : on recentre la scène
+    mountRef.current?.scrollIntoView({ block: 'center', behavior: reducedMotion ? 'auto' : 'smooth' });
     fxRef.current = new MissionFx(engine.getFxContext(), reducedMotion, accentHex);
   };
 
@@ -611,6 +613,11 @@ export const MathViewport3D: React.FC<MathViewport3DProps> = ({
           xp={missionXpEnabled ? grantedXp : null}
           showHint={showHint}
           soundOn={soundOn}
+          controlLines={(active?.controls ?? []).map((c) => ({
+            gesture: c.gesture,
+            label: c.param === 'a' ? paramMeta.labelA : c.param === 'b' ? paramMeta.labelB : paramMeta.labelC,
+            value: Math.round((c.param === 'a' ? paramA : c.param === 'b' ? paramB : paramC) * 100) / 100,
+          }))}
           onPick={startMission}
           onBegin={() => {
             dispatch({ type: 'begin', now: performance.now() });
