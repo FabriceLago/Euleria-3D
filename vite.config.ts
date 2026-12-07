@@ -117,7 +117,9 @@ export default defineConfig(({mode}) => {
               urlPattern: /^https:\/\/fonts\.gstatic\.com\/.*/i,
               handler: 'CacheFirst',
               options: {
-                cacheName: 'gstatic-fonts-cache',
+                // v2 : change sw.js pour que les service workers déjà installés se mettent à jour et
+                // reprennent la CSP corrigée (connect-src + fonts.gstatic.com) ; l'ancien cache n'a jamais rien reçu
+                cacheName: 'gstatic-fonts-v2',
                 expiration: {
                   maxEntries: 10,
                   maxAgeSeconds: 60 * 60 * 24 * 365,
