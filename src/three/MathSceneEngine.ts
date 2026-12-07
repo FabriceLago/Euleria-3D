@@ -1684,12 +1684,17 @@ export class MathSceneEngine {
   private frameListeners = new Set<(dt: number) => void>();
   private raycaster = new THREE.Raycaster();
   private pointerNdc = new THREE.Vector2();
+  private translate: (s: string) => string;
+  private labelsVisible = true;
 
   constructor(
     container: HTMLElement,
     initialParams: SceneParams,
-    onContextLost?: (lost: boolean) => void
+    onContextLost?: (lost: boolean) => void,
+    /** Traduit les étiquettes dessinées dans la scène (le traducteur de la page ne voit pas le canvas). */
+    translate: (s: string) => string = (s) => s
   ) {
+    this.translate = translate;
     this.container = container;
     this.params = { ...initialParams };
     this.onContextLostCb = onContextLost;
@@ -1883,11 +1888,61 @@ export class MathSceneEngine {
           disposedMats.add(mesh.material);
           mesh.material.dispose();
         }
+      } else if ((child as THREE.Sprite).isSprite) {
+        const mat = (child as THREE.Sprite).material;
+        mat.map?.dispose();
+        mat.dispose();
       }
     });
     while (this.modelGroup.children.length > 0) {
       this.modelGroup.remove(this.modelGroup.children[0]);
     }
+  }
+
+  /** Étiquette de texte toujours lisible (face caméra, devant le modèle), traduite dans la langue de la page. */
+  private addLabel(text: string, x: number, y: number, z: number, size = 0.2) {
+    const label = this.translate(text);
+    const font = '600 44px system-ui, -apple-system, "Segoe UI", sans-serif';
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.font = font;
+    const h = 64;
+    const w = Math.ceil(ctx.measureText(label).width) + 36;
+    canvas.width = w;
+    canvas.height = h;
+    ctx.font = font; // le redimensionnement du canvas réinitialise le contexte
+    ctx.fillStyle = 'rgba(255,255,255,0.92)';
+    ctx.strokeStyle = 'rgba(15,23,42,0.2)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(1, 1, w - 2, h - 2, 14);
+    else ctx.rect(1, 1, w - 2, h - 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#0f172a';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label, w / 2, h / 2 + 2);
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const sprite = new THREE.Sprite(
+      new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false, toneMapped: false, fog: false })
+    );
+    size *= 1.35; // lisible sur téléphone (vérifié à 390 px de large)
+    sprite.scale.set((size * w) / h, size, 1);
+    sprite.position.set(x, y, z);
+    sprite.renderOrder = 10;
+    sprite.visible = this.labelsVisible;
+    this.modelGroup.add(sprite);
+  }
+
+  /** Masque les étiquettes (missions « touche l'élément… » : elles donneraient la réponse). */
+  public setLabelsVisible(visible: boolean) {
+    this.labelsVisible = visible;
+    this.modelGroup.traverse((o) => {
+      if ((o as THREE.Sprite).isSprite) o.visible = visible;
+    });
   }
 
   /** Étiquette (userData.tag) de l'objet sous le pointeur, ou null. Ne teste que les objets étiquetés. */
@@ -2094,6 +2149,10 @@ export class MathSceneEngine {
             this.animatedSubparts.push({ obj: slice, baseY: slice.position.y, phase: i * 0.45 });
           }
         }
+        const topY = 0.12 + 1.5 * c;
+        this.addLabel(`${num}/${denom}`, 0, topY + 1.25, 0, 0.42);
+        this.addLabel(num > 1 ? `${num} parts colorées = numérateur` : '1 part colorée = numérateur', 0, topY + 0.75, 0, 0.2);
+        this.addLabel(`${denom} parts en tout = dénominateur`, 0, topY + 0.4, 0, 0.2);
         break;
       }
 
@@ -4643,7 +4702,13 @@ export class MathSceneEngine {
           );
           const arc = new THREE.Mesh(new THREE.TubeGeometry(curve, 18, 0.025, 8, false), brushedMetalMat);
           this.modelGroup.add(arc);
+          const names =
+            mode === 1
+              ? ['Sujet', 'COD', 'COI', 'CC de lieu', 'CC de temps', 'Attribut', 'Compl. du nom', 'CC de manière']
+              : ['Principale', 'Sub. relative', 'Sub. complétive', 'Sub. circonstancielle', 'Coordonnée', 'Juxtaposée', 'Sub. infinitive', 'Sub. participiale'];
+          this.addLabel(names[i], x, 0.14 + h + 0.2 + (i % 2) * 0.28, z, 0.16);
         }
+        this.addLabel(mode === 1 ? 'Verbe (noyau de la phrase)' : 'Verbe principal', 0, 2.65 + explode * 0.35, 0, 0.2);
         break;
       }
 
@@ -4677,6 +4742,17 @@ export class MathSceneEngine {
           pillar.userData.tag = `step-${i}`;
           this.modelGroup.add(pillar);
         }
+        const stageNames: Record<number, string[]> = {
+          3: ['Début', 'Nœud', 'Dénouement'],
+          4: ['Situation initiale', 'Élément perturbateur', 'Péripéties', 'Situation finale'],
+          5: ['Situation initiale', 'Élément perturbateur', 'Péripéties', 'Élément de résolution', 'Situation finale'],
+          6: ['Situation initiale', 'Élément perturbateur', 'Péripéties', 'Point culminant', 'Élément de résolution', 'Situation finale'],
+        };
+        stageNames[steps].forEach((name, i) => {
+          const x = -2.0 + (i / (steps - 1)) * 4.0;
+          // au-dessus de chaque colonne, en quinconce (hauteur) pour que les noms longs ne se chevauchent pas
+          this.addLabel(name, x, 0.14 + heights[i % heights.length] + 0.5 + (i % 2) * 0.3, 0, 0.16);
+        });
 
         // Smooth narrative tension ribbon curving over the stages
         const curve = new THREE.CatmullRomCurve3(pts);
@@ -4734,7 +4810,10 @@ export class MathSceneEngine {
           col.position.set(Math.cos(ang) * 1.75, 0.14 + h / 2, Math.sin(ang) * 1.75);
           col.castShadow = true;
           this.modelGroup.add(col);
+          const person = ['je', 'tu', 'il / elle', 'nous', 'vous', 'ils / elles'][p];
+          this.addLabel(person, Math.cos(ang) * 1.75, 0.14 + h + 0.22, Math.sin(ang) * 1.75, 0.2);
         }
+        this.addLabel(isSubj ? 'Subjonctif & conditionnel' : 'Indicatif', 0, 2.65, 0, 0.22);
         break;
       }
 
@@ -4779,7 +4858,11 @@ export class MathSceneEngine {
           );
           lamp.position.set(fx, 0.34, 0.42);
           this.modelGroup.add(lamp);
+          this.addLabel(`Acte ${i + 1}`, fx, 0.62, 0.42, 0.14);
         }
+        this.addLabel('Scène (plateau)', 0, 0.75, -1.2, 0.18);
+        this.addLabel('Rideau', 0, 2.82 + explode * 0.3, 0.35, 0.18);
+        this.addLabel('Public : double énonciation', 0, 0.8, 1.95 + explode * 0.25, 0.18);
 
         // Curved spectator amphitheater benches (double énonciation)
         for (let r = 0; r < 3; r++) {
@@ -4830,7 +4913,11 @@ export class MathSceneEngine {
             bead.castShadow = true;
             this.modelGroup.add(bead);
           }
+          this.addLabel(`Vers ${l + 1}`, -2.55, y, 0, 0.15);
+          this.addLabel(`Rime ${pat[l % pat.length] === 0 ? 'A' : 'B'}`, 2.5, y, 0, 0.15);
         }
+        this.addLabel(`1 cube = 1 syllabe · ${syl} syllabes par vers`, 0, 0.6 + lines * (0.36 + explode * 0.1), 0, 0.17);
+        if (syl === 12) this.addLabel('Césure (6 // 6)', 0.02, 0.35 + lines * 0.42 + 0.55, 0, 0.16);
 
         // Golden Caesura divider blade at the center of the Alexandrine (6 // 6)
         if (syl === 12) {
@@ -4861,6 +4948,7 @@ export class MathSceneEngine {
           col.position.set(x, 0.18 + colH / 2, 0);
           col.castShadow = true;
           this.modelGroup.add(col);
+          this.addLabel(`Argument ${i + 1}`, x, 0.45 + (i % 2) * 0.3, 0.55, 0.15);
         }
 
         // Thesis entablature beam & golden conclusion keystone
@@ -4874,6 +4962,8 @@ export class MathSceneEngine {
         crown.position.y = beamY + 0.52;
         this.animatedSubparts.push({ obj: crown, baseY: crown.position.y, phase: 0, speed: 2.0, amp: 0.09 });
         this.modelGroup.add(crown);
+        this.addLabel('Thèse', 0, beamY, 0.6, 0.2);
+        this.addLabel('Conclusion', 0, beamY + 1.0, 0, 0.18);
         break;
       }
 
@@ -4921,6 +5011,8 @@ export class MathSceneEngine {
             tiltZ: r * 0.3,
           });
         }
+        this.addLabel(['Conscience & liberté', 'Raison & vérité', 'État & justice'][domain - 1], 0, centerY + 0.75, 0, 0.2);
+        this.addLabel(`Thèse → Antithèse → Synthèse · ${concepts} notions`, 0, 0.55, 1.45, 0.16);
         break;
       }
 

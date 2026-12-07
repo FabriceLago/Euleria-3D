@@ -7,7 +7,8 @@ import type { MathViewport3D as MathViewport3DType } from './MathViewport3D.tsx'
 const MathViewport3D = lazyWithReload(() => import('./MathViewport3D.tsx').then((m) => ({ default: m.MathViewport3D })));
 
 type Props = React.ComponentProps<typeof MathViewport3DType>;
-const DEFAULT_HEIGHT = 'h-[440px] lg:h-[520px]';
+// Téléphone : plus haut, car les réglages ouverts par défaut couvrent le bas de la scène
+const DEFAULT_HEIGHT = 'h-[520px] sm:h-[440px] lg:h-[520px]';
 
 let gpu: { webgl: boolean; software: boolean } | null = null;
 /**

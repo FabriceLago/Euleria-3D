@@ -15,6 +15,8 @@ import { isSoundOn, setSoundOn, sfx, vibrate } from '../missions/audio.ts';
 import { loadBest, saveBest } from '../missions/progress.ts';
 import { MissionHUD } from '../missions/MissionHUD.tsx';
 import type { MissionDef, MissionParams, MissionResult, ParamKey } from '../missions/types.ts';
+import { useI18n } from '../i18n/I18nProvider.tsx';
+import { makeTextTranslator } from '../i18n/core.ts';
 
 interface MathViewport3DProps {
   preset: string;
@@ -44,13 +46,14 @@ export const MathViewport3D: React.FC<MathViewport3DProps> = ({
   themeMode,
   accentColor,
   showGrid,
-  heightClass = 'h-[440px] lg:h-[520px]',
+  heightClass = 'h-[520px] sm:h-[440px] lg:h-[520px]',
   onMissionComplete,
   onMissionFailed,
   missionXpEnabled = false,
 }) => {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const engineRef = useRef<MathSceneEngine | null>(null);
+  const { dict, lang } = useI18n();
 
   const presetKey = `${preset}:${defaultParams.a ?? 2}:${defaultParams.b ?? 3}:${defaultParams.c ?? 1}`;
   const [prevPresetKey, setPrevPresetKey] = useState<string>(presetKey);
@@ -59,8 +62,8 @@ export const MathViewport3D: React.FC<MathViewport3DProps> = ({
   const [paramC, setParamC] = useState<number>(defaultParams.c ?? 1);
   const [explode, setExplode] = useState<number>(0);
   const [cameraPreset, setCameraPreset] = useState<CameraPreset>('perspective');
-  // Téléphone : réglages repliés au départ, sinon ils recouvrent toute la scène
-  const [dockOpen, setDockOpen] = useState<boolean>(() => window.matchMedia('(min-width: 640px)').matches);
+  // Ouverts partout : replié sur téléphone, le panneau passait inaperçu (test utilisateurs, T4)
+  const [dockOpen, setDockOpen] = useState(true);
   const [contextLost, setContextLost] = useState<boolean>(false);
 
   // Synchronise immédiatement les valeurs par défaut avant le rendu 3D lors d'un changement de chapitre
@@ -107,7 +110,11 @@ export const MathViewport3D: React.FC<MathViewport3DProps> = ({
         darkMode: themeMode === 'dark',
         accentHex,
       },
-      (lost) => setContextLost(lost)
+      (lost) => setContextLost(lost),
+      (() => {
+        const tr = makeTextTranslator(dict, lang); // la langue ne change qu'en rechargeant la page
+        return (s: string) => tr(s) ?? s;
+      })()
     );
     engineRef.current = engine;
 
@@ -273,6 +280,11 @@ export const MathViewport3D: React.FC<MathViewport3DProps> = ({
     } else finish();
   };
 
+  // Missions « touche l'élément… » : les étiquettes donneraient la réponse
+  useEffect(() => {
+    engineRef.current?.setLabelsVisible(active?.kind !== 'identify');
+  }, [active]);
+
   // Chaque nouvelle manche repart de son état initial
   useEffect(() => {
     if (run && run.round > 0 && run.phase === 'playing') applyStart(run.rounds[run.round].start);
@@ -392,7 +404,12 @@ export const MathViewport3D: React.FC<MathViewport3DProps> = ({
       ? active.timeLimitS - elapsedMs(run, clock || performance.now()) / 1000
       : null;
 
+  // Mission proposée sous la scène : la première pas encore réussie (sinon la première)
+  const nextMission = missions.find((m) => !best[m.id]) ?? missions[0];
+  const missionsDone = missions.filter((m) => best[m.id]).length;
+
   return (
+    <>
     <div
       className={`relative w-full ${heightClass} rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-950 select-none`}
       style={{ touchAction: active ? 'none' : undefined }}
@@ -463,7 +480,7 @@ export const MathViewport3D: React.FC<MathViewport3DProps> = ({
 
         {dockOpen && (
           <div className="w-full rounded-xl p-3 bg-white/95 dark:bg-slate-900/95 border border-slate-200 dark:border-slate-800 shadow-lg">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-center">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 items-center">
               <label className="block">
                 <div className="flex justify-between text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
                   <span className="truncate pr-2">{paramMeta.labelA}</span>
@@ -529,7 +546,8 @@ export const MathViewport3D: React.FC<MathViewport3DProps> = ({
               </label>
             </div>
 
-            <div className="mt-2.5 pt-2.5 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+            {/* Caméras et réinitialisation : masquées sur téléphone pour laisser voir le modèle */}
+            <div className="mt-2.5 pt-2.5 border-t border-slate-200 dark:border-slate-800 hidden sm:flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-lg">
                 {(
                   [
@@ -622,5 +640,25 @@ export const MathViewport3D: React.FC<MathViewport3DProps> = ({
         />
       )}
     </div>
+    {nextMission && !missionsOpen && (
+      <button
+        type="button"
+        onClick={() => {
+          setMissionsOpen(true);
+          startMission(nextMission);
+        }}
+        className="mt-2 w-full flex items-center gap-3 rounded-xl border border-indigo-200 dark:border-indigo-900 bg-indigo-50 dark:bg-indigo-950/40 hover:bg-indigo-100 dark:hover:bg-indigo-950/70 px-4 py-3 min-h-[44px] text-left transition-colors cursor-pointer"
+      >
+        <Gamepad2 className="w-5 h-5 shrink-0 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
+        <span className="flex-1 min-w-0">
+          <span className="block text-xs font-semibold text-indigo-700 dark:text-indigo-300">
+            Mission 3D · {missionsDone}/{missions.length}
+          </span>
+          <span className="block text-sm font-medium text-slate-900 dark:text-white">{nextMission.prompt}</span>
+        </span>
+        <span className="shrink-0 text-sm font-semibold text-indigo-700 dark:text-indigo-300">Jouer →</span>
+      </button>
+    )}
+    </>
   );
 };
