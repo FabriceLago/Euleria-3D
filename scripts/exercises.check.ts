@@ -6,6 +6,8 @@ import { generateDynamicQuiz, type SeedChapterExerciseRef } from '../src/service
 import type { ChapterItem } from '../src/types/learning.ts';
 import { EXTRA_EXERCISES_3E } from '../src/db/exercises3e.ts';
 import { EXTRA_EXERCISES_TERMINALE } from '../src/db/exercisesTerminale.ts';
+import { EXTRA_EXERCISES_6E } from '../src/db/exercises6e.ts';
+import { EXTRA_EXERCISES_5E } from '../src/db/exercises5e.ts';
 import { stableShuffle } from '../src/utils/stableShuffle.ts';
 
 type Q = {
@@ -53,13 +55,13 @@ for (const ch of ALL_SEED_CHAPTERS) {
   ch.exercises.forEach((ex) => checkQuestion(`${ch.slug} #${ex.orderIndex}`, ex));
 }
 
-// 1 bis. Exercices ajoutés : chaque slug existe, et la 3ᵉ et la Terminale ont au moins 10 exercices par chapitre
-for (const slug of Object.keys({ ...EXTRA_EXERCISES_3E, ...EXTRA_EXERCISES_TERMINALE })) {
+// 1 bis. Exercices ajoutés : chaque slug existe, et la 6ᵉ, la 5ᵉ, la 3ᵉ et la Terminale ont au moins 10 exercices par chapitre
+for (const slug of Object.keys({ ...EXTRA_EXERCISES_6E, ...EXTRA_EXERCISES_5E, ...EXTRA_EXERCISES_3E, ...EXTRA_EXERCISES_TERMINALE })) {
   if (!slugs.has(slug)) errors.push(`exercices ajoutés pour un chapitre inconnu : ${slug}`);
 }
 for (const ch of ALL_SEED_CHAPTERS) {
-  if ((ch.gradeLevel === '3e' || ch.gradeLevel === 'terminale') && ch.exercises.length < 10) {
-    errors.push(`${ch.slug} : ${ch.exercises.length} exercices (10 attendus en 3ᵉ et Terminale)`);
+  if (['6e', '5e', '3e', 'terminale'].includes(ch.gradeLevel) && ch.exercises.length < 10) {
+    errors.push(`${ch.slug} : ${ch.exercises.length} exercices (10 attendus en 6ᵉ, 5ᵉ, 3ᵉ et Terminale)`);
   }
 }
 

@@ -31,6 +31,8 @@ import {
 import { withExtraExercises } from './exerciseHelpers.ts';
 import { EXTRA_EXERCISES_3E } from './exercises3e.ts';
 import { EXTRA_EXERCISES_TERMINALE } from './exercisesTerminale.ts';
+import { EXTRA_EXERCISES_6E } from './exercises6e.ts';
+import { EXTRA_EXERCISES_5E } from './exercises5e.ts';
 
 export type SubjectKey =
   | 'mathematics'
@@ -1374,7 +1376,7 @@ export const SEED_ROOMS = [
 
 export const ALL_SEED_CHAPTERS: SeedChapter[] = withExtraExercises(
   [...SEED_CHAPTERS, ...PHYSICS_CHAPTERS, ...SVT_CHAPTERS, ...HG_CHAPTERS, ...FRENCH_CHAPTERS, ...ENGLISH_CHAPTERS],
-  { ...EXTRA_EXERCISES_3E, ...EXTRA_EXERCISES_TERMINALE }
+  { ...EXTRA_EXERCISES_6E, ...EXTRA_EXERCISES_5E, ...EXTRA_EXERCISES_3E, ...EXTRA_EXERCISES_TERMINALE }
 );
 export const EXAM_BADGES = [
   {
