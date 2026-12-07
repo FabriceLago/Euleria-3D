@@ -83,8 +83,20 @@ export default defineConfig(({mode}) => {
           // « / » est la page d'accueil publique (audit 4.1), pas l'appli : servie depuis le cache sous ce nom
           navigateFallbackDenylist: [/^\/$/],
           directoryIndex: 'accueil.html',
-          globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
+          // Préchargement léger : les pages seulement. Tout précharger (41 fichiers d'un coup, à chaque installation
+          // et à chaque mise à jour) déclenchait la limite « 429 trop de requêtes » de l'hébergeur au premier chargement.
+          globPatterns: ['*.{html,css}'],
           runtimeCaching: [
+            {
+              // Code et styles de l'app : mis en cache au fil de la navigation (noms hachés = jamais périmés)
+              urlPattern: /\/assets\/[^/]+\.(?:js|css)$/i,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'euleria-assets',
+                expiration: { maxEntries: 80, purgeOnQuotaError: true },
+                cacheableResponse: { statuses: [200] },
+              },
+            },
             {
               urlPattern: /\/api\/curriculum$/i,
               handler: 'NetworkFirst',
