@@ -425,7 +425,7 @@ export const MathViewport3D: React.FC<MathViewport3DProps> = ({
       />
 
       {/* En-tête minimaliste en haut à gauche (surface opaque/rgba sans backdrop-blur sur WebGL) */}
-      <div className="pointer-events-none absolute top-3 left-3 right-3 flex items-start justify-between gap-3">
+      <div className="pointer-events-none absolute top-3 left-3 right-3 flex items-start justify-between gap-3" hidden={missionsOpen && !!active && !!run}>
         <div className="pointer-events-auto rounded-lg px-3.5 py-2 bg-white/95 dark:bg-slate-900/95 border border-slate-200 dark:border-slate-800 shadow-sm max-w-[calc(100%-7.5rem)] sm:max-w-md">
           <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
             Modèle 3D · {chapterTitle}
@@ -618,6 +618,7 @@ export const MathViewport3D: React.FC<MathViewport3DProps> = ({
             label: c.param === 'a' ? paramMeta.labelA : c.param === 'b' ? paramMeta.labelB : paramMeta.labelC,
             value: Math.round((c.param === 'a' ? paramA : c.param === 'b' ? paramB : paramC) * 100) / 100,
           }))}
+          readout={{ label: readout.primaryLabel, value: readout.primaryValue }}
           onPick={startMission}
           onBegin={() => {
             dispatch({ type: 'begin', now: performance.now() });

@@ -25,6 +25,8 @@ interface MissionHUDProps {
   soundOn: boolean;
   /** Ce que règle chaque geste de la mission, avec la valeur actuelle */
   controlLines: { gesture: string; label: string; value: number }[];
+  /** Étiquette de la scène, affichée sous la consigne (en haut, le panneau la cachait) */
+  readout: { label: string; value: string | number };
   onPick(m: MissionDef): void;
   onBegin(): void;
   onHint(): void;
@@ -136,6 +138,9 @@ export const MissionHUD: React.FC<MissionHUDProps> = (p) => {
               </ul>
             )}
             {p.showHint && <p className="text-xs text-amber-700 dark:text-amber-300 mt-1">{active.hint}</p>}
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+              {p.readout.label} : <span className="font-mono tabular-nums">{p.readout.value}</span>
+            </p>
         </div>
       </div>
 
