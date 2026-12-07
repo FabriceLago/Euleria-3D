@@ -553,7 +553,8 @@ async function startServer() {
           "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com", // attributs style de React
           "font-src 'self' https://fonts.gstatic.com data:",
           "img-src 'self' data: blob: https://lh3.googleusercontent.com", // photo de profil (visible par l'élève seul)
-          `connect-src 'self' wss://${req.hostname} https://*.googleapis.com https://*.firebaseapp.com https://*.supabase.co wss://*.supabase.co`,
+          // fonts.gstatic.com : le service worker télécharge les polices par fetch (soumis à connect-src, pas à font-src)
+          `connect-src 'self' wss://${req.hostname} https://*.googleapis.com https://fonts.gstatic.com https://*.firebaseapp.com https://*.supabase.co wss://*.supabase.co`,
           'frame-src https://*.firebaseapp.com https://accounts.google.com', // connexion Google
           "worker-src 'self' blob:",
           "manifest-src 'self'",
