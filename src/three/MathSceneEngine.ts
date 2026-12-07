@@ -1531,6 +1531,9 @@ export function computeReadout(params: SceneParams): LiveMathReadout {
 const _camTargetPos = new THREE.Vector3(6.5, 5.2, 7.5);
 const _camTargetLook = new THREE.Vector3(0, 1.0, 0);
 
+/** Nombre arrondi au dixième, virgule décimale française (étiquettes ; l'anglais repasse au point). */
+const fr1 = (v: number) => String(Math.round(v * 10) / 10).replace('.', ',');
+
 function detectSoftwareWebGL(): boolean {
   try {
     const canvas = document.createElement('canvas');
@@ -2198,6 +2201,10 @@ export class MathSceneEngine {
         );
         frame.position.y = 0.04;
         this.modelGroup.add(frame);
+        this.addLabel(`V = ${L} × ${l} × ${h} = ${count} cubes`, 0, h * step + 0.55, 0, 0.24);
+        this.addLabel(`Longueur : ${L}`, 0, 0.05, (l * step) / 2 + 0.45, 0.18);
+        this.addLabel(`Largeur : ${l}`, (L * step) / 2 + 0.6, 0.05, 0, 0.18);
+        this.addLabel(`Hauteur : ${h}`, -(L * step) / 2 - 0.55, (h * step) / 2, (l * step) / 2, 0.18);
         break;
       }
 
@@ -2246,6 +2253,11 @@ export class MathSceneEngine {
         sqC.rotation.y = angle;
         sqC.castShadow = true;
         this.modelGroup.add(sqC);
+        const ly = elev + thickness + 0.3;
+        this.addLabel(`a² = ${fr1(a * a)}`, sqA.position.x, ly, sqA.position.z, 0.2);
+        this.addLabel(`b² = ${fr1(b * b)}`, sqB.position.x, ly, sqB.position.z, 0.2);
+        this.addLabel(`c² = a² + b² = ${fr1(a * a + b * b)}`, sqC.position.x, ly, sqC.position.z, 0.2);
+        this.addLabel('Angle droit', -sa / 2, ly, sb / 2, 0.16);
         break;
       }
 
@@ -2289,6 +2301,10 @@ export class MathSceneEngine {
         marker.position.set(px, py, 0);
         this.animatedSubparts.push({ obj: marker, baseY: py, phase: 0 });
         this.modelGroup.add(marker);
+        this.addLabel(`cos θ = ${fr1(Math.cos(rad))}`, px / 2, cy - 0.32, 0, 0.18);
+        this.addLabel(`sin θ = ${fr1(Math.sin(rad))}`, px + (px >= 0 ? 0.75 : -0.75), (cy + py) / 2, 0, 0.18);
+        this.addLabel(`θ = ${Math.round(a)}°`, 0.45, cy + 0.3, 0, 0.18);
+        this.addLabel('Cercle trigonométrique', 0, cy + radius + 0.45, 0, 0.18);
         break;
       }
 
@@ -2349,6 +2365,11 @@ export class MathSceneEngine {
           0.025
         );
         this.modelGroup.add(dRod, rRod, hypRod);
+        this.addLabel('Centre O', 0, cy - 0.3, 0, 0.16);
+        this.addLabel('d : distance centre–plan', -0.95, (cy + planeY) / 2, 0, 0.16);
+        this.addLabel('Section : cercle de rayon r', rSec / 2, planeY + 0.35, 0, 0.16);
+        this.addLabel(`Sphère de rayon R = ${fr1(R)}`, 0, cy + R + 0.35, 0, 0.18);
+        this.addLabel('r² = R² − d²', 0, 0.12, R + 0.4, 0.2);
         break;
       }
 
@@ -2388,6 +2409,11 @@ export class MathSceneEngine {
           bar.receiveShadow = true;
           this.modelGroup.add(bar);
         }
+        const topY = b * (0.28 * upper * upper + 0.35) + 0.1;
+        this.addLabel(`Aire ≈ somme de ${n} rectangles`, 0, topY + 0.6, 0, 0.2);
+        this.addLabel('Courbe de f', startX + widthTotal - 0.4, topY + 0.25, 0, 0.17);
+        this.addLabel('Borne 0', startX, 0.05, 0.85, 0.16);
+        this.addLabel(`Borne ${fr1(upper)}`, startX + widthTotal, 0.05, 0.85, 0.16);
         break;
       }
 
@@ -2470,6 +2496,10 @@ export class MathSceneEngine {
           this.animatedSubparts.push({ obj: node, baseY: y, phase: k * 0.5 });
           this.modelGroup.add(node);
         }
+        this.addLabel('Probabilité de réussite (sigmoïde)', 0, 3.2, -size / 2 + 0.3, 0.18);
+        this.addLabel('Réponses : vert = réussie, rouge = ratée', 0, 0.05, zRow + 0.55, 0.16);
+        this.addLabel('Estimation P après chaque réponse', track[track.length - 1].x, track[track.length - 1].y + 0.35, zRow, 0.16);
+        if (Math.abs(xThr) <= size / 2) this.addLabel('Seuil 50 %', xThr, 2.95, 0, 0.16);
         break;
       }
 
@@ -2500,6 +2530,10 @@ export class MathSceneEngine {
         const pivot = new THREE.Mesh(new THREE.SphereGeometry(0.12, 20, 20), brushedMetalMat);
         pivot.position.copy(origin);
         this.modelGroup.add(pivot);
+        this.addLabel('u', uTip.x + 0.25, uTip.y + 0.2, 0, 0.22);
+        this.addLabel('v', vTip.x, vTip.y + 0.3, 0, 0.22);
+        if (Math.abs(projTip.x) > 0.1) this.addLabel('Projection de v sur u', projTip.x / 2, origin.y - 0.3, 0.12, 0.16);
+        this.addLabel(`u · v = ${fr1(b * c * Math.cos(th))}`, 0, Math.max(uTip.y, vTip.y) + 0.85, 0, 0.22);
         break;
       }
 
@@ -2537,6 +2571,9 @@ export class MathSceneEngine {
         const pivot = new THREE.Mesh(new THREE.SphereGeometry(0.1, 20, 20), brushedMetalMat);
         pivot.position.copy(origin);
         this.modelGroup.add(pivot);
+        this.addLabel(`u (${x} ; ${y})`, uTip.x + 0.35, uTip.y + 0.15, 0, 0.18);
+        this.addLabel(`v (${xv} ; 2)`, toWorld(xv, 2).x + 0.35, toWorld(xv, 2).y + 0.15, 0, 0.18);
+        this.addLabel(`u + v (${x + xv} ; ${y + 2})`, sumTip.x + 0.5, sumTip.y + 0.2, 0, 0.18);
         break;
       }
 
@@ -2562,6 +2599,9 @@ export class MathSceneEngine {
         );
         edges.position.copy(prism.position);
         this.modelGroup.add(edges);
+        this.addLabel(`Prisme : base à ${n} côtés`, 0, H + 0.45 + explode * 0.6, 0, 0.18);
+        this.addLabel('Cylindre (verre)', R + 0.55, H / 2 + 0.1 + explode * 0.6, 0, 0.16);
+        this.addLabel('V = aire de la base × hauteur', 0, 0.05, R + 0.5, 0.17);
         break;
       }
 
@@ -2619,9 +2659,14 @@ export class MathSceneEngine {
               vertex.position.z += explode * 0.4;
               vertex.userData.tag = 'sommet';
               this.modelGroup.add(vertex);
+              this.addLabel(`Sommet (${fr1(alpha)} ; ${fr1(beta)})`, alpha * sx, y0 + beta * sy + (a > 0 ? -0.35 : 0.35), 0, 0.17);
             }
+            this.addLabel('Axe de symétrie', alpha * sx, 4.6, 0, 0.16);
           }
         }
+        this.addLabel('Axe des abscisses', 6.4 * sx * 0.5 - 0.2, y0 - 0.25, 0, 0.15);
+        const sg = (v: number) => `${v < 0 ? '−' : '+'} ${fr1(Math.abs(v))}`;
+        this.addLabel(`f(x) = ${fr1(a)}x² ${sg(b)}x ${sg(c)}`, 0, 5.0, 0, 0.2);
         break;
       }
 
@@ -2654,6 +2699,10 @@ export class MathSceneEngine {
         const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, height + 0.3, 12), warmBrassMat);
         rod.position.y = height / 2 + 0.1;
         this.modelGroup.add(rod);
+        this.addLabel(isPyramid ? 'Pyramide' : 'Cône', 0, height + 0.5, 0, 0.2);
+        this.addLabel(isPyramid ? 'Pavé : même base, même hauteur' : 'Cylindre : même base, même hauteur', radius + 0.7, height / 2 + 0.1 + explode * 0.6, 0, 0.16);
+        this.addLabel(isPyramid ? 'V pyramide = V pavé ÷ 3' : 'V cône = V cylindre ÷ 3', 0, 0.05, radius + 0.55, 0.18);
+        this.addLabel('Hauteur', 0.35, height / 2 + 0.1, 0, 0.15);
         break;
       }
 
@@ -2723,6 +2772,11 @@ export class MathSceneEngine {
             }
           }
         }
+        this.addLabel(`${isSolid ? 'Solide' : isGas ? 'Gaz' : 'Liquide'} à ${Math.round(a)} °C`, 0, boxSize + 0.55, 0, 0.22);
+        this.addLabel(
+          isSolid ? 'Particules ordonnées et serrées' : isGas ? 'Particules dispersées et très agitées' : 'Particules en désordre, en contact',
+          0, 0.05, boxSize / 2 + 0.45, 0.17
+        );
         break;
       }
 
@@ -2851,6 +2905,12 @@ export class MathSceneEngine {
           });
           this.modelGroup.add(ch);
         }
+        this.addLabel(`Pile ${fr1(a)} V`, -halfW, wireY + 0.9 + explode * 0.35, 0, 0.18);
+        this.addLabel(`Résistance ${fr1(b)} Ω`, 0, wireY + 0.55 + explode * 0.3, -halfD, 0.17);
+        if (branches === 2) this.addLabel(`Résistance ${fr1(b)} Ω`, 0, wireY + 0.55 + explode * 0.3, 0, 0.17);
+        this.addLabel('Lampe', halfW, wireY + 1.35 + explode * 0.4, 0, 0.18);
+        this.addLabel(`Intensité I = ${fr1(current)} A`, 0, 2.0, 0, 0.22);
+        this.addLabel(branches === 2 ? 'Circuit en dérivation' : 'Circuit en série', 0, 0.25, halfD + 0.65, 0.17);
         break;
       }
 
@@ -2933,6 +2993,12 @@ export class MathSceneEngine {
         );
         hitMarker.position.copy(hitPt);
         this.modelGroup.add(hitMarker);
+        this.addLabel('Rayon incident', incStart.x, incStart.y + 0.4, 0, 0.17);
+        this.addLabel(isTir ? 'Réflexion totale' : 'Rayon réfléchi', reflEnd.x, reflEnd.y + 0.35, 0, 0.17);
+        if (!isTir) this.addLabel('Rayon réfracté', Math.sin(i2Rad) * 1.65 + 0.3, surfaceY - Math.cos(i2Rad) * 1.65 - 0.3, 0, 0.17);
+        this.addLabel('Normale', 0, surfaceY + 1.8, 0, 0.16);
+        this.addLabel(`Milieu 1 : n = ${fr1(b)}`, -1.9, surfaceY + 0.3, 1.0, 0.16);
+        this.addLabel(`Milieu 2 : n = ${fr1(c)}`, -1.9, surfaceY - 0.55, 1.15, 0.16);
         break;
       }
 
@@ -3024,6 +3090,10 @@ export class MathSceneEngine {
             addBond(centerPos, pos, false);
           });
         }
+        const molName = molIdx === 1 ? 'Eau H₂O : molécule coudée' : molIdx === 2 ? 'Dioxyde de carbone CO₂ : linéaire' : 'Méthane CH₄ : tétraédrique';
+        this.addLabel(molName, 0, centerY + bondLen + 0.9, 0, 0.22);
+        if (molIdx === 1) this.addLabel(`Angle H–O–H : ${Math.round(Math.min(180, Math.max(70, b)))}°`, 0, centerY - bondLen - 0.35, 0, 0.17);
+        this.addLabel('Rouge = O · Blanc = H · Noir = C', 0, 0.15, 1.9, 0.16);
         break;
       }
 
@@ -3094,6 +3164,10 @@ export class MathSceneEngine {
             this.modelGroup.add(eMesh);
           }
         });
+        this.addLabel(`Noyau : ${z} protons, ${n} neutrons`, 0, centerY + 2.85, 0, 0.2);
+        this.addLabel('Couche K', 1.75, centerY + 0.45, 0, 0.15);
+        if (z > 2) this.addLabel('Couche L', 2.7, centerY + 0.75, 0, 0.15);
+        this.addLabel(`Rouge = proton · Gris = neutron · Bleu = électron (${z})`, 0, 0.15, 2.7, 0.15);
         break;
       }
 
@@ -3164,6 +3238,10 @@ export class MathSceneEngine {
           tiltZ: 0,
         });
         this.modelGroup.add(satGroup);
+        this.addLabel('Astre attracteur', 0, centerY + planetRadius + 0.4, 0, 0.18);
+        this.addLabel('Force d’attraction', orbitR - fLen / 2, centerY + 0.4, 0, 0.16);
+        this.addLabel('Vitesse', orbitR + 0.3, centerY + 0.35, -1.1, 0.16);
+        this.addLabel('Orbite', -orbitR, centerY + 0.3, 0, 0.16);
         break;
       }
 
@@ -3197,6 +3275,9 @@ export class MathSceneEngine {
         source.position.set(0, 1.25 + amp + 0.25 + explode * 0.4, 0);
         this.animatedSubparts.push({ obj: source, baseY: source.position.y, phase: 0, amp: amp * 0.4, speed: 3.5 });
         this.modelGroup.add(source);
+        this.addLabel('Source de l’onde', 0, source.position.y + 0.5, 0, 0.17);
+        this.addLabel('Crêtes et creux qui s’éloignent', 0, 0.3, size / 2 + 0.35, 0.16);
+        this.addLabel(`f = ${Math.round(a * 200)} Hz · v = ${fr1(c)} m/s · λ = v ÷ f`, 0, 3.4, 0, 0.18);
         break;
       }
 
@@ -3258,6 +3339,10 @@ export class MathSceneEngine {
         targetRing.rotation.x = Math.PI / 2;
         targetRing.position.set(endPt.x, 0.14, 0);
         this.modelGroup.add(targetRing);
+        this.addLabel(`Vitesse initiale v₀ (${Math.round(b)}°)`, startPt.x + Math.cos(rad) * 1.4, startPt.y + Math.sin(rad) * 1.4 + 0.3, 0, 0.16);
+        this.addLabel('Sommet', apexPt.x, apexPt.y + 0.45, 0, 0.16);
+        this.addLabel('Poids', apexPt.x + 0.45, Math.max(0.3, apexPt.y - 0.6), 0, 0.15);
+        this.addLabel(`Impact : portée ${fr1(rawRange)} m`, endPt.x, 0.5, 0, 0.16);
         break;
       }
 
@@ -3345,6 +3430,11 @@ export class MathSceneEngine {
         );
         cursor.position.set(0.15 + (vB / 25) * 2.5, 0.25 + (currentPh / 14) * 2.8, 0);
         this.modelGroup.add(cursor);
+        this.addLabel('Burette (solution titrante)', standX, 3.95 + explode * 0.4, 0, 0.16);
+        this.addLabel('Bécher + indicateur coloré', standX, 0.05, 0.95, 0.16);
+        this.addLabel(`pH = ${fr1(currentPh)} pour V = ${fr1(vB)} mL`, cursor.position.x, cursor.position.y + 0.4, 0, 0.17);
+        this.addLabel('Courbe pH = f(V)', 1.4, 3.45, 0, 0.17);
+        this.addLabel(`Équivalence : ${fr1(vE)} mL`, 0.15 + (vE / 25) * 2.5, 0.05, 0.5, 0.15);
         break;
       }
 
@@ -3488,6 +3578,15 @@ export class MathSceneEngine {
             tiltZ: 0.1,
           });
         }
+        this.addLabel(isPlant ? 'Cellule végétale' : 'Cellule animale', 0, isPlant ? 2.2 : cellR * 1.6, 0, 0.22);
+        this.addLabel('Noyau', nucGroup.position.x, nucGroup.position.y + 0.85, nucGroup.position.z, 0.17);
+        this.addLabel(`Mitochondries (${mitoCount})`, 1.5, 0.95 + explode * 0.25, 0, 0.15);
+        this.addLabel('Membrane', -cellR - 0.2, 1.0, 0, 0.15);
+        if (isPlant) {
+          this.addLabel('Chloroplastes', Math.cos(0.4) * 1.38, 1.6 + explode * 0.4, Math.sin(0.4) * 1.38, 0.15);
+          this.addLabel('Vacuole', 0.75, 1.55 + explode * 0.2, -0.35, 0.15);
+          this.addLabel('Paroi', -cellR - 0.2, 0.45, 0.6, 0.15);
+        }
         break;
       }
 
@@ -3570,6 +3669,11 @@ export class MathSceneEngine {
         base.position.y = 0.08;
         base.receiveShadow = true;
         this.modelGroup.add(base);
+        this.addLabel(isRep ? 'ADN en réplication' : 'Double hélice d’ADN', 0, totalH + 0.75, 0, 0.22);
+        this.addLabel('Vert A – Jaune T · Bleu G – Rose C', 0, 0.12, 1.55, 0.16);
+        this.addLabel(`${pairs} paires de bases`, 1.55, totalH * 0.45, 0, 0.16);
+        this.addLabel('Brins (sucre + phosphate)', -1.65, totalH * 0.7, 0, 0.15);
+        if (isRep) this.addLabel('Fourche de réplication', 0, 0.25 + totalH * 0.68, 1.3, 0.16);
         break;
       }
 
@@ -3690,6 +3794,20 @@ export class MathSceneEngine {
           bar.position.set(-2.2 + len / 2, 2.6, 1.4);
           bar.userData.tag = 'deplacement';
           this.modelGroup.add(bar);
+          this.addLabel(`Déplacement ≈ ${driftKm} km`, -2.2 + len / 2, 2.95, 1.4, 0.15);
+        }
+        this.addLabel('Manteau (asthénosphère)', 0, 0.45, 1.5, 0.15);
+        if (mode === 1) {
+          this.addLabel('Dorsale : les plaques s’écartent', 0, 2.2, 0, 0.18);
+          this.addLabel('Océan', 1.8, 1.9, 0, 0.15);
+        } else if (mode === 2) {
+          this.addLabel('Subduction : plaque océanique', -1.6, 1.75, 0, 0.16);
+          this.addLabel('Plaque continentale', 2.0, 1.75 + explode * 0.2, 0, 0.15);
+          this.addLabel('Volcan', 1.2, 3.1 + explode * 0.3, 0, 0.16);
+          this.addLabel('Foyers des séismes', 0.15, 0.35, 1.45, 0.14);
+        } else {
+          this.addLabel('Couches sédimentaires', -2.0, 2.3, 0, 0.16);
+          this.addLabel('Rivière : érosion', 0, 2.45 + explode * 0.45, 0, 0.16);
         }
         break;
       }
@@ -3773,6 +3891,14 @@ export class MathSceneEngine {
             tiltZ: -0.15,
           });
         }
+        const tierNames = ['Producteurs', 'Consommateurs I', 'Consommateurs II', 'Consommateurs III'];
+        for (let lv = 0; lv < levels; lv++) {
+          const w = (3.2 - lv * 0.72) * bioScale;
+          this.addLabel(tierNames[lv], w / 2 + 0.55, 0.46 + lv * (0.56 + explode * 0.28), 0, 0.14);
+        }
+        this.addLabel('Soleil : énergie', 0, 3.6 + explode * 0.4, 0, 0.16);
+        this.addLabel('Sol : décomposeurs', -1.9, 0.1, 1.9, 0.14);
+        this.addLabel('≈ 10 % de l’énergie passe au niveau suivant', 0, 0.1, -2.0, 0.14);
         break;
       }
 
@@ -3867,6 +3993,15 @@ export class MathSceneEngine {
               tiltZ: 0.1,
             });
           }
+          this.addLabel(`Cœur : ${Math.round(fc)} battements/min`, 0, 2.2, 0, 0.17);
+          this.addLabel('Sang riche en O₂ (rouge)', 2.3, 2.6, 0, 0.14);
+          this.addLabel('Sang pauvre en O₂ (bleu)', -2.0, 2.7, 0, 0.14);
+          this.addLabel('Circulation générale', 2.3, 0.4, 0, 0.14);
+          this.addLabel('Circulation pulmonaire', -2.0, 0.5, 0, 0.14);
+        }
+        if (isImm) {
+          this.addLabel('Microbe (antigènes)', 0, 2.75, 0, 0.17);
+          this.addLabel('Anticorps (Y bleus)', 1.7, 0.4, 0, 0.15);
         }
         break;
       }
@@ -3943,6 +4078,11 @@ export class MathSceneEngine {
           tick.position.set(-1.45 + t * 0.4, 0.75, 0.6);
           this.modelGroup.add(tick);
         }
+        this.addLabel('Corps cellulaire', -1.95, 2.25, 0, 0.15);
+        this.addLabel('Dendrites', -2.9, 0.4, 0, 0.14);
+        this.addLabel('Axone (gaine de myéline)', -0.1, 1.95, 0, 0.15);
+        this.addLabel('Synapse', 2.15, 2.25, 0, 0.15);
+        this.addLabel(`Influx : ${Math.round(speed)} m/s · L = ${fr1(axonLen)} m`, -1.45 + axonLen, 0.45, 0.6, 0.14);
         break;
       }
 
@@ -4017,6 +4157,10 @@ export class MathSceneEngine {
           ray.position.set(-2.35, 1.55 + r * 0.52, 0);
           this.modelGroup.add(ray);
         }
+        this.addLabel('Rayons du Soleil', -2.35, 2.55, 0, 0.15);
+        this.addLabel(`Atmosphère : CO₂ = ${Math.round(co2)} ppm (effet de serre)`, 0, 3.3 + explode * 0.28, 0, 0.16);
+        this.addLabel(`Glace : albédo ${Math.round(albedo)} %`, 1.6, 2.75, 0, 0.14);
+        this.addLabel(`Axe incliné de ${Math.round(c)}°`, 1.7, 0.25, 0, 0.14);
         break;
       }
 
@@ -4057,6 +4201,8 @@ export class MathSceneEngine {
           ramp.rotation.x = -0.68;
           ramp.castShadow = true;
           this.modelGroup.add(ramp);
+          this.addLabel(`Pyramide à degrés : ${units} niveaux`, 0, curY + 0.85 * heightScale + units * explode * 0.14, 0, 0.18);
+          this.addLabel('Escalier cérémoniel', 0, 0.25, 2.2, 0.15);
         } else if (mode === 2) {
           // Classical Greek Temple (Parthenon / Agora) with stylobate, fluted colonnade, entablature & pediment
           for (let s = 0; s < 3; s++) {
@@ -4100,6 +4246,9 @@ export class MathSceneEngine {
           roof.position.y = roofY + 0.48;
           roof.castShadow = true;
           this.modelGroup.add(roof);
+          this.addLabel('Temple grec', 0, roofY + 1.25, 0, 0.18);
+          this.addLabel('Fronton', 2.15, roofY + 0.45, 0, 0.14);
+          this.addLabel(`Colonnes : ${units} par façade`, 0, 0.3, 1.7, 0.15);
         } else {
           // Medieval fortified castle with central keep (donjon), curtain walls & flanking towers
           const wallH = 1.0 * heightScale;
@@ -4145,6 +4294,9 @@ export class MathSceneEngine {
           keepRoof.rotation.y = Math.PI / 4;
           keepRoof.position.set(0, keepH + 0.36 + explode * 0.3, 0);
           this.modelGroup.add(keep, keepRoof);
+          this.addLabel('Château fort : le donjon', 0, keepH + 1.05 + explode * 0.3, 0, 0.18);
+          this.addLabel('Remparts', 0, wallH + 0.25, wallR + 0.3, 0.15);
+          this.addLabel(`Tours : ${units}`, wallR + 0.9, wallH * 1.45 + 0.9, 0, 0.14);
         }
         break;
       }
@@ -4229,6 +4381,10 @@ export class MathSceneEngine {
             this.modelGroup.add(park);
           }
         }
+        this.addLabel('Centre-ville : quartier d’affaires', 0, 2.55 * hMult + 0.6, 0, 0.17);
+        this.addLabel(`Population urbaine : ${Math.round(urbanPct)} %`, 0, 0.15, 3.15, 0.15);
+        this.addLabel(tier > 1 ? `Rocades : ${tier}` : 'Rocade', 1.25 + (tier - 1) * 0.65, 0.45, 0, 0.14);
+        this.addLabel('Périurbain : pavillons et espaces verts', -2.25, 0.85, 0, 0.14);
         break;
       }
 
@@ -4338,7 +4494,10 @@ export class MathSceneEngine {
           zeeShell.position.y = globeY;
           zeeShell.renderOrder = 3;
           this.modelGroup.add(zeeShell);
+          this.addLabel('Halo bleu : zones économiques exclusives', 0, globeY - R - 0.55, R + 0.4, 0.14);
         }
+        this.addLabel(isModern ? `${routes} routes maritimes (porte-conteneurs)` : `${routes} routes maritimes (voiliers)`, 0, globeY + R + 0.75, 0, 0.17);
+        this.addLabel(`Navires : ${Math.round(speedKmH)} km/h`, R + 0.85, globeY, 0, 0.14);
         break;
       }
 
@@ -4389,6 +4548,12 @@ export class MathSceneEngine {
 
           this.modelGroup.add(leftBar, rightBar);
         }
+        const topY = 0.28 + (cohorts - 1) * (barH + 0.06 + explode * 0.06);
+        this.addLabel('Hommes', -1.3, topY + 0.45, 0, 0.17);
+        this.addLabel('Femmes', 1.3, topY + 0.45, 0, 0.17);
+        this.addLabel('0 an', 0, 0.12, 0.55, 0.13);
+        this.addLabel('80 ans et +', 0, topY + 0.3, 0, 0.13);
+        this.addLabel(`Natalité ${Math.round(natal)} ‰ · Mortalité ${Math.round(mortal)} ‰ · Phase ${phase}`, 0, 0.1, 1.05, 0.14);
         break;
       }
 
@@ -4454,6 +4619,10 @@ export class MathSceneEngine {
         crystal.position.set(markerX, 2.32 + explode * 0.3, 0.22);
         this.animatedSubparts.push({ obj: crystal, baseY: crystal.position.y, phase: 0, speed: 2.2, amp: 0.1 });
         this.modelGroup.add(crystal);
+        this.addLabel('1600', -2.0, 0.2, 0.75, 0.14);
+        this.addLabel('2025', 2.0, 0.2, 0.75, 0.14);
+        this.addLabel(`De ${Math.round(Math.min(yStart, yEnd))} à ${Math.round(Math.max(yStart, yEnd))}`, (x1 + x2) / 2, 0.2, 0.95, 0.15);
+        this.addLabel(`Repère : ${Math.round(yEnd)}`, markerX, 2.85 + explode * 0.3, 0.22, 0.16);
         break;
       }
 
@@ -4509,6 +4678,9 @@ export class MathSceneEngine {
           wheel.position.set(-1.82, 0.65, 0);
           wheel.rotation.y = Math.PI / 2;
           this.modelGroup.add(wheel);
+          this.addLabel('Usine du XIXᵉ siècle', -0.45, 2.05 + explode * 0.25, 0, 0.18);
+          this.addLabel('Cheminées : charbon et vapeur', 1.5, 2.95 + (pct / 100) * 0.65, 0, 0.15);
+          this.addLabel('Machine à vapeur', -1.82, 0.1, 0.9, 0.14);
         } else {
           // 21st-century Technopôle & ZIP: glass R&D labs, solar roof arrays, port crane & logistics hub
           const labCount = Math.min(6, Math.max(3, Math.round(units * 0.7)));
@@ -4538,7 +4710,11 @@ export class MathSceneEngine {
           const gantryBoom = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.14, 2.2), warmBrassMat);
           gantryBoom.position.set(1.65, 1.92, 0);
           this.modelGroup.add(gantryLeg1, gantryLeg2, gantryBoom);
+          this.addLabel('Technopôle : laboratoires', -0.2, 2.05 + explode * 0.2, 0, 0.17);
+          this.addLabel('Toits solaires', -1.35, 1.6 + explode * 0.2, -0.65, 0.14);
+          this.addLabel('Port : portique à conteneurs', 1.65, 2.35, 0, 0.15);
         }
+        this.addLabel(`${units} unités · ${Math.round(pct)} % des emplois`, 0, 0.12, 1.75, 0.14);
         break;
       }
 
@@ -4587,6 +4763,10 @@ export class MathSceneEngine {
           );
           const arcMesh = new THREE.Mesh(new THREE.TubeGeometry(arcCurve, 24, 0.035, 8, false), warmBrassMat);
           this.modelGroup.add(westBloc, eastBloc, curtain, arcMesh);
+          this.addLabel('Bloc de l’Ouest (États-Unis)', -1.3 - explode * 0.3, 2.15, 0, 0.15);
+          this.addLabel('Bloc de l’Est (URSS)', 1.3 + explode * 0.3, 2.15, 0, 0.15);
+          this.addLabel('Rideau de fer', 0, 0.45, 1.55, 0.15);
+          this.addLabel('Guerre froide', 0, 3.2, 0, 0.18);
         } else if (mode === 2) {
           // European Union: cobalt institutional parliament rotunda + ring of 12 golden stars & member pillars
           const euBlueMat = new THREE.MeshPhysicalMaterial({ color: 0x1d4ed8, roughness: 0.24, metalness: 0.3, clearcoat: 0.75 });
@@ -4622,6 +4802,8 @@ export class MathSceneEngine {
               tiltZ: 0,
             });
           }
+          this.addLabel(`Union européenne : ${poles} États membres`, 0, 2.45, 0, 0.17);
+          this.addLabel('Parlement européen', 0, 1.65 + explode * 0.25, 1.1, 0.14);
         } else {
           // Multipolar world: central global hub connected to N regional power poles by diplomatic corridors
           const hub = new THREE.Mesh(
@@ -4656,6 +4838,8 @@ export class MathSceneEngine {
             const link = new THREE.Mesh(new THREE.TubeGeometry(linkCurve, 18, 0.024, 8, false), brushedMetalMat);
             this.modelGroup.add(link);
           }
+          this.addLabel(`Monde multipolaire : ${shownPoles} puissances`, 0, 2.5, 0, 0.17);
+          this.addLabel('Mondialisation : échanges', 0, 0.75, 0, 0.14);
         }
         break;
       }
@@ -5061,6 +5245,12 @@ export class MathSceneEngine {
         );
         const arc = new THREE.Mesh(new THREE.TubeGeometry(bridge, 24, 0.04, 10, false), accentMat);
         this.modelGroup.add(arc);
+        const tenseNames = ['Present Simple', 'Present Continuous', 'Past Simple', 'Present Perfect', 'Future', 'Past Perfect'];
+        tenseNames.forEach((name, i) => {
+          const h = i + 1 === tenseIdx ? 1.55 : 0.72;
+          this.addLabel(name, xs[i], 0.14 + h + (i + 1 === tenseIdx ? 0.85 : 0.3 + (i % 2) * 0.3), 0, 0.14);
+        });
+        this.addLabel('Past ← → Future', 0, 0.12, 0.85, 0.16);
         break;
       }
 
@@ -5098,6 +5288,17 @@ export class MathSceneEngine {
           const swapArc = new THREE.Mesh(new THREE.TubeGeometry(swapCurve, 26, 0.04, 10, false), warmBrassMat);
           this.modelGroup.add(swapArc);
         }
+        const slotNames =
+          mode === 1
+            ? ['WH-word', 'Auxiliary', 'S (subject)', 'V (verb)', 'O (object)', 'Place', 'Time', '?']
+            : mode === 2
+              ? ['S (subject)', 'BE', 'Adj. (adjective)', '-er / more', 'than', 'N (noun)', 'the -est', 'of all']
+              : ['S (subject)', 'BE', 'Past Participle', 'by', 'Agent', 'said that', 'Backshift', 'O (object)'];
+        for (let i = 0; i < blocks; i++) {
+          const h = mode === 2 ? 0.5 + i * 0.22 : 0.75 + (i % 2) * 0.35;
+          this.addLabel(slotNames[i], -2.0 + i * spacing, 0.16 + h + 0.25 + (i % 2) * 0.25 + (i % 2 === 0 ? explode * 0.25 : 0), 0, 0.14);
+        }
+        this.addLabel(mode === 1 ? 'WH-question' : mode === 2 ? 'Comparative & superlative' : 'Active → Passive', 0, 0.12, 1.0, 0.17);
         break;
       }
 
@@ -5133,6 +5334,13 @@ export class MathSceneEngine {
         const indicator = new THREE.Mesh(new THREE.BoxGeometry(4.1, 0.06, 0.85), warmBrassMat);
         indicator.position.y = levelY;
         this.modelGroup.add(indicator);
+        const modalNames = ['might', 'may', 'could', 'should', 'will', 'must'].slice(6 - modals);
+        modalNames.forEach((name, i) => {
+          const frac = (i + 1) / modals;
+          this.addLabel(name, -1.65 + (i / Math.max(1, modals - 1)) * 3.3, 0.14 + 0.45 + frac * 1.65 + 0.3 + explode * frac * 0.22, 0, 0.17);
+        });
+        this.addLabel(`Certainty: ${Math.round(certainty)} %`, 2.45, levelY, 0, 0.14);
+        this.addLabel('Low certainty → High certainty', 0, 0.12, 1.0, 0.15);
         break;
       }
 
@@ -5174,6 +5382,8 @@ export class MathSceneEngine {
           const link = new THREE.Mesh(new THREE.TubeGeometry(spoke, 8, 0.018, 6, false), brushedMetalMat);
           this.modelGroup.add(link);
         }
+        this.addLabel(['Daily Routine & Time', 'Environment', 'Digital Citizenship'][theme - 1], 0, 2.3, 0, 0.18);
+        this.addLabel(`${nodes} word families · mastery ${Math.round(mastery)} %`, 0, 0.12, 1.0, 0.14);
         break;
       }
 
@@ -5206,7 +5416,9 @@ export class MathSceneEngine {
             col.position.set(Math.cos(ang) * 1.55, 0.46, Math.sin(ang) * 1.55);
             col.castShadow = true;
             this.modelGroup.add(col);
+            this.addLabel(['England · London', 'Scotland · Edinburgh', 'Wales · Cardiff', 'Northern Ireland · Belfast'][n],Math.cos(ang) * 1.55, 1.05, Math.sin(ang) * 1.55, 0.14);
           }
+          this.addLabel('Big Ben (London)', 0, 3.3 + explode * 0.3, 0, 0.17);
         } else if (area === 2) {
           // US Federal Capitol & New York Skyline Cluster
           const glassMatUS = new THREE.MeshPhysicalMaterial({ color: 0x2563eb, roughness: 0.18, metalness: 0.55, clearcoat: 0.85 });
@@ -5219,6 +5431,8 @@ export class MathSceneEngine {
             tower.castShadow = true;
             this.modelGroup.add(tower);
           }
+          this.addLabel('United States', 0, 2.75, 0, 0.18);
+          this.addLabel('New York skyline', 1.15 + explode * 0.25, 2.05, 0, 0.14);
         } else {
           // Global English-Speaking Network (Commonwealth & transatlantic links)
           const globe = new THREE.Mesh(
@@ -5243,6 +5457,8 @@ export class MathSceneEngine {
               tiltZ: 0.2,
             });
           }
+          this.addLabel('English-speaking world', 0, 2.75, 0, 0.18);
+          this.addLabel('UK · USA · Canada · Australia · India', 0, 0.12, 2.0, 0.14);
         }
         break;
       }
@@ -5278,7 +5494,10 @@ export class MathSceneEngine {
             link.position.set((x + nextX) / 2, 0.75, 0);
             this.modelGroup.add(link);
           }
+          const pName = p === 0 ? 'Introduction' : p === paras - 1 ? 'Conclusion' : `Body ${p}`;
+          this.addLabel(pName, x, 0.14 + h + 0.3 + explode * (isEdge ? 0.05 : 0.22), 0, 0.15);
         }
+        this.addLabel('Golden bars: linking words (However, Furthermore…)', 0, 0.12, 1.05, 0.14);
         break;
       }
 
@@ -5307,6 +5526,10 @@ export class MathSceneEngine {
             this.modelGroup.add(box);
           }
         }
+        this.addLabel(`A : P(A) = ${fr1(a * 100)} %`, x0 + (a * S) / 2, 0.15, S / 2 + 0.45, 0.15);
+        this.addLabel('non A', x0 + a * S + ((1 - a) * S) / 2, 0.15, S / 2 + 0.45, 0.15);
+        this.addLabel('Blocs hauts = événement B', 0, 2.2 + explode * 0.4, z0, 0.16);
+        this.addLabel(`P(A | B) = ${Math.round(((b * a) / (b * a + c * (1 - a))) * 100)} %`, 0, 2.6 + explode * 0.4, z0, 0.18);
         break;
       }
 
