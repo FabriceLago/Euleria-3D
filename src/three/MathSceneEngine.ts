@@ -4889,8 +4889,8 @@ export class MathSceneEngine {
           const names =
             mode === 1
               ? ['Sujet', 'COD', 'COI', 'CC de lieu', 'CC de temps', 'Attribut', 'Compl. du nom', 'CC de manière']
-              : ['Principale', 'Sub. relative', 'Sub. complétive', 'Sub. circonstancielle', 'Coordonnée', 'Juxtaposée', 'Sub. infinitive', 'Sub. participiale'];
-          this.addLabel(names[i], x, 0.14 + h + 0.2 + (i % 2) * 0.28, z, 0.16);
+              : null; // propositions : numérotées, car leur nature dépend de la phrase (« que tu as raison » est une complétive, pas une relative)
+          this.addLabel(names ? names[i] : `Proposition ${i + 1}`,x, 0.14 + h + 0.2 + (i % 2) * 0.28, z, 0.16);
         }
         this.addLabel(mode === 1 ? 'Verbe (noyau de la phrase)' : 'Verbe principal', 0, 2.65 + explode * 0.35, 0, 0.2);
         break;

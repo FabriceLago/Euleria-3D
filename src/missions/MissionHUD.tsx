@@ -5,6 +5,7 @@ import type { MissionDef } from './types.ts';
 import type { RunState } from './runner.ts';
 
 const LEVEL_LABEL = { 1: 'Guidé', 2: 'Autonome', 3: 'Chrono' } as const;
+const GESTURE_ICON: Record<string, string> = { 'drag-x': '↔', 'drag-y': '↕', dial: '⟳' };
 const GESTURE_HELP: Record<string, string> = {
   'drag-x': 'Glisse horizontalement sur la scène',
   'drag-y': 'Glisse verticalement sur la scène',
@@ -22,6 +23,8 @@ interface MissionHUDProps {
   xp: number | null;
   showHint: boolean;
   soundOn: boolean;
+  /** Ce que règle chaque geste de la mission, avec la valeur actuelle */
+  controlLines: { gesture: string; label: string; value: number }[];
   onPick(m: MissionDef): void;
   onBegin(): void;
   onHint(): void;
@@ -96,12 +99,27 @@ export const MissionHUD: React.FC<MissionHUDProps> = (p) => {
             {active.kind === 'identify' && run.phase === 'playing' && (
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Au clavier : touches 1, 2, 3… de gauche à droite</p>
             )}
-            {active.level === 1 && run.phase === 'playing' && (
+            {active.kind === 'identify' && active.level === 1 && run.phase === 'playing' && (
               <p className="text-xs text-indigo-600 dark:text-indigo-300 mt-1">
                 {[...new Set(gestures)].map((g) => (
                   <span key={g} className="mr-2">{GESTURE_HELP[g]}</span>
                 ))}
               </p>
+            )}
+            {/* Chaque geste avec ce qu'il règle et la valeur actuelle : sans cela, on glisse « au hasard ».
+                Libellé et valeur dans des nœuds séparés pour que le libellé reste traduisible. */}
+            {active.kind !== 'identify' && run.phase === 'playing' && (
+              <ul className="mt-1 space-y-0.5 text-xs text-indigo-700 dark:text-indigo-300">
+                {p.controlLines.map((c) => (
+                  <li key={c.gesture + c.label} className="flex flex-wrap items-baseline gap-x-1">
+                    <span aria-hidden="true" className="font-bold">{GESTURE_ICON[c.gesture] ?? '•'}</span>
+                    <span>{c.label}</span>
+                    <span>:</span>
+                    <span className="font-mono font-semibold tabular-nums">{c.value}</span>
+                    {active.level === 1 && <span className="text-slate-500 dark:text-slate-400">({GESTURE_HELP[c.gesture]})</span>}
+                  </li>
+                ))}
+              </ul>
             )}
             {p.showHint && <p className="text-xs text-amber-700 dark:text-amber-300 mt-1">{active.hint}</p>}
           </div>
