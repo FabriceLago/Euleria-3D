@@ -63,6 +63,24 @@ const CollaborationView = lazyWithReload(() =>
   import('./components/CollaborationView.tsx').then((m) => ({ default: m.CollaborationView }))
 );
 
+// Hors ligne complet sans rafale : quand le service worker sert la page, les écrans à la demande sont téléchargés
+// un par un en arrière-plan (il les met en cache). Tout précharger d'un coup déclenchait le 429 de l'hébergeur.
+if (typeof navigator !== 'undefined' && navigator.serviceWorker?.controller) {
+  const warmUp = () =>
+    ([
+      () => import('./components/MathViewport3D.tsx'),
+      () => import('./components/DynamicQuizView.tsx'),
+      () => import('./components/Studio3DView.tsx'),
+      () => import('./components/LeaderboardView.tsx'),
+      () => import('./components/CollaborationView.tsx'),
+    ] as Array<() => Promise<unknown>>).reduce<Promise<unknown>>(
+      (prev, load) => prev.then(() => new Promise((r) => setTimeout(r, 1500))).then(load).catch(() => undefined),
+      Promise.resolve()
+    );
+  if (document.readyState === 'complete') void warmUp();
+  else window.addEventListener('load', () => void warmUp(), { once: true });
+}
+
 function buildLocalCurriculum(): ChapterItem[] {
   let exIdCounter = 1;
   return ALL_SEED_CHAPTERS.map((ch, idx) => {
