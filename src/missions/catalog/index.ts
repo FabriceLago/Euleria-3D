@@ -25,7 +25,8 @@ export const ALL_MISSIONS: MissionDef[] = [
   ...languesMissions,
 ];
 
-export const getMissionsForPreset = (preset: string): MissionDef[] =>
-  ALL_MISSIONS.filter((m) => m.preset === preset).sort((x, y) => x.level - y.level);
+export const getMissionsForPreset = (preset: string, chapterSlug?: string): MissionDef[] =>
+  ALL_MISSIONS.filter((m) => m.preset === preset && (!m.chapters || (!!chapterSlug && m.chapters.includes(chapterSlug))))
+    .sort((x, y) => x.level - y.level);
 
 export const findMission = (id: string): MissionDef | null => ALL_MISSIONS.find((m) => m.id === id) ?? null;

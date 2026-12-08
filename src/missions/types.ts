@@ -34,6 +34,8 @@ export interface MissionRound {
 export interface MissionDef {
   id: string;
   preset: string;
+  /** Slugs des chapitres où la mission apparaît, quand plusieurs chapitres partagent la scène (défaut : tous) */
+  chapters?: string[];
   level: 1 | 2 | 3;
   kind: 'adjust' | 'identify';
   prompt: string;
