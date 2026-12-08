@@ -1,18 +1,5 @@
 import type { SeedChapter } from './curriculumData.ts';
 
-export const PHYSICS_GRADE_FOCUS: Record<
-  '6e' | '5e' | '4e' | '3e' | '2nde' | '1ere' | 'terminale',
-  string
-> = {
-  '6e': 'États de la matière, vitesse moyenne et circuits simples',
-  '5e': 'Changements d’état, circuits en dérivation et propagation de la lumière',
-  '4e': 'Atomes, molécules, loi d’Ohm et propagation du son',
-  '3e': 'Structure atomique, ions, gravitation universelle et énergie cinétique',
-  '2nde': 'Quantité de matière (mole), lois de Snell-Descartes et principe d’inertie',
-  '1ere': 'Géométrie moléculaire VSEPR, ondes progressives et travail des forces',
-  terminale: 'Acides-bases et pH, balistique de Newton et décroissance radioactive',
-};
-
 export const PHYSICS_CHAPTERS: SeedChapter[] = [
   // ==================== 6e ====================
   {

@@ -1,18 +1,5 @@
 import type { SeedBadge, SeedChapter, SeedRoom } from './curriculumData.ts';
 
-export const SVT_GRADE_FOCUS: Record<
-  '6e' | '5e' | '4e' | '3e' | '2nde' | '1ere' | 'terminale',
-  string
-> = {
-  '6e': 'Cellule unité du vivant, biodiversité, chaînes alimentaires et Terre dans le Système solaire',
-  '5e': 'Respiration, circulation sanguine, photosynthèse végétale et météorologie/climats',
-  '4e': 'Séismes, volcanisme, tectonique des plaques et transmission nerveuse synaptique',
-  '3e': 'ADN, chromosomes, allèles, système immunitaire, vaccination et évolution des espèces',
-  '2nde': 'Organisation cellulaire, métabolisme énergétique, mutations de l’ADN et érosion',
-  '1ere': 'Mitose, réplication de l’ADN, expression génétique, enzymes et géodynamique interne',
-  terminale: 'Méiose, brassages génétiques, réflexe myotatique, climats passés et cycle du carbone',
-};
-
 export const SVT_CHAPTERS: SeedChapter[] = [
   // ===================== 6e =====================
   {

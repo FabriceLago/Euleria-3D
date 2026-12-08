@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { LogOut, Moon, SlidersHorizontal, Sun, X } from 'lucide-react';
-import { GRADE_LEVELS } from '../db/curriculumData.ts';
+import { GRADE_LEVELS } from '../db/levels.ts';
 import type {
   AccentColor,
   GradeLevel,

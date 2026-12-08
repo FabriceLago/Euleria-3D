@@ -1,31 +1,26 @@
 import {
   PHYSICS_BADGES,
   PHYSICS_CHAPTERS,
-  PHYSICS_GRADE_FOCUS,
   PHYSICS_ROOMS,
 } from './physicsCurriculumData.ts';
 import {
   SVT_BADGES,
   SVT_CHAPTERS,
-  SVT_GRADE_FOCUS,
   SVT_ROOMS,
 } from './svtCurriculumData.ts';
 import {
   HG_BADGES,
   HG_CHAPTERS,
-  HG_GRADE_FOCUS,
   HG_ROOMS,
 } from './hgCurriculumData.ts';
 import {
   FRENCH_BADGES,
   FRENCH_CHAPTERS,
-  FRENCH_GRADE_FOCUS,
   FRENCH_ROOMS,
 } from './frenchCurriculumData.ts';
 import {
   ENGLISH_BADGES,
   ENGLISH_CHAPTERS,
-  ENGLISH_GRADE_FOCUS,
   ENGLISH_ROOMS,
 } from './englishCurriculumData.ts';
 import { withExtraExercises } from './exerciseHelpers.ts';
@@ -34,65 +29,19 @@ import { EXTRA_EXERCISES_TERMINALE } from './exercisesTerminale.ts';
 import { EXTRA_EXERCISES_6E } from './exercises6e.ts';
 import { EXTRA_EXERCISES_5E } from './exercises5e.ts';
 
-export type SubjectKey =
-  | 'mathematics'
-  | 'physics_chemistry'
-  | 'svt'
-  | 'history_geography'
-  | 'french_philosophy'
-  | 'english_lv1';
 
-export const SUBJECTS: Array<{
-  id: SubjectKey;
-  label: string;
-  shortLabel: string;
-  tagline: string;
-}> = [
-  {
-    id: 'mathematics',
-    label: 'Mathématiques',
-    shortLabel: 'Mathématiques',
-    tagline: 'Géométrie, calcul, fonctions et probabilités en 3D',
-  },
-  {
-    id: 'physics_chemistry',
-    label: 'Physique-Chimie',
-    shortLabel: 'Physique-Chimie',
-    tagline: 'Matière, molécules, circuits, optique, mécanique et nucléaire',
-  },
-  {
-    id: 'svt',
-    label: 'Sciences de la Vie et de la Terre (SVT)',
-    shortLabel: 'SVT',
-    tagline: 'Cellules, ADN, tectonique, écosystèmes, immunologie, neurosciences & climat',
-  },
-  {
-    id: 'history_geography',
-    label: 'Histoire-Géographie',
-    shortLabel: 'Histoire-Géo',
-    tagline: 'Antiquité, Moyen Âge, 1789, Guerres mondiales, métropolisation & géopolitique',
-  },
-  {
-    id: 'french_philosophy',
-    label: 'Français, Littérature & Philosophie',
-    shortLabel: 'Français & Philo',
-    tagline: 'Grammaire, versification, théâtre, mouvements littéraires, dissertation & philosophie',
-  },
-  {
-    id: 'english_lv1',
-    label: 'Anglais (LV1)',
-    shortLabel: 'Anglais',
-    tagline: 'Temps verbaux, syntaxe, modaux, culture UK/US, linking words & axes du Bac B2',
-  },
-];
-
+// Listes légères (menus) : dans levels.ts pour que l'appli ne télécharge pas les chapitres au démarrage
 export {
   ENGLISH_GRADE_FOCUS,
   FRENCH_GRADE_FOCUS,
+  GRADE_LEVELS,
   HG_GRADE_FOCUS,
   PHYSICS_GRADE_FOCUS,
+  SUBJECTS,
   SVT_GRADE_FOCUS,
-};
+  type SubjectKey,
+} from './levels.ts';
+import type { SubjectKey } from './levels.ts';
 
 export interface SeedBadge {
   slug: string;
@@ -196,20 +145,6 @@ export interface SeedChapter {
   exercises: SeedExercise[];
 }
 
-export const GRADE_LEVELS: Array<{
-  id: '6e' | '5e' | '4e' | '3e' | '2nde' | '1ere' | 'terminale';
-  label: string;
-  cycle: string;
-  focus: string;
-}> = [
-  { id: '6e', label: '6ᵉ', cycle: 'Cycle 3 · Collège', focus: 'Fractions, symétrie axiale et volumes élémentaires' },
-  { id: '5e', label: '5ᵉ', cycle: 'Cycle 4 · Collège', focus: 'Proportionnalité, angles, prismes et cylindres' },
-  { id: '4e', label: '4ᵉ', cycle: 'Cycle 4 · Collège', focus: 'Pythagore, pyramides, cônes et calcul littéral' },
-  { id: '3e', label: '3ᵉ', cycle: 'Cycle 4 · Brevet', focus: 'Thalès, trigonométrie et sections sphériques' },
-  { id: '2nde', label: '2nde', cycle: 'Lycée · Général', focus: 'Vecteurs, fonctions du 2nd degré et statistiques' },
-  { id: '1ere', label: '1ʳᵉ', cycle: 'Lycée · Spécialité', focus: 'Dérivation, produit scalaire et probabilités conditionnelles' },
-  { id: 'terminale', label: 'Terminale', cycle: 'Lycée · Baccalauréat', focus: 'Intégration, géométrie 3D et algorithmes de prédiction' },
-];
 
 export const SEED_CHAPTERS: SeedChapter[] = [
   // ==================== 6e ====================

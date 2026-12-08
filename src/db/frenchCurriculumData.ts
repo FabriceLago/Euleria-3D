@@ -1,18 +1,5 @@
 import type { SeedBadge, SeedChapter, SeedRoom } from './curriculumData.ts';
 
-export const FRENCH_GRADE_FOCUS: Record<
-  '6e' | '5e' | '4e' | '3e' | '2nde' | '1ere' | 'terminale',
-  string
-> = {
-  '6e': 'Classes grammaticales, contes merveilleux et conjugaison de l’indicatif',
-  '5e': 'Héros de chevalerie, phrases complexes et comédie classique (Molière)',
-  '4e': 'Poésie lyrique, versification, réalisme, fantastique et figures de style',
-  '3e': 'Autobiographie, littérature engagée et argumentation (Brevet)',
-  '2nde': 'Roman du XIXᵉ siècle, tragédie classique et commentaire littéraire',
-  '1ere': 'Poésie moderne, théâtre, littérature d’idées et Bac de Français',
-  terminale: 'Philosophie : conscience, liberté, raison, vérité, État et justice',
-};
-
 export const FRENCH_CHAPTERS: SeedChapter[] = [
   // ==================== 6e ====================
   {

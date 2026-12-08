@@ -11,7 +11,6 @@ import { OfflineIndicator, PWAInstallButton } from './components/PWAInstallPromp
 import { PrintDocumentPortal, type PrintableDocument } from './utils/printExport.tsx';
 import { apiUrl, wsUrl } from './lib/api.ts';
 import { parsePath, toPath, type RouteState } from './lib/routes.ts';
-import { seoForPath } from './lib/seoPages.ts';
 import {
   GUEST_BADGES,
   awardGuest,
@@ -30,7 +29,7 @@ import {
   isSupabaseConfigured,
   updateSupabasePreferences,
 } from './lib/supabase.ts';
-import { ALL_SEED_CHAPTERS, ALL_SEED_ROOMS as RAW_SEED_ROOMS } from './db/curriculumData.ts';
+import type { SeedChapter } from './db/curriculumData.ts';
 import { makeTextTranslator, translateDeep } from './i18n/core.ts';
 import { useI18n } from './i18n/I18nProvider.tsx';
 import type {
@@ -81,7 +80,7 @@ if (typeof navigator !== 'undefined' && navigator.serviceWorker?.controller) {
   else window.addEventListener('load', () => void warmUp(), { once: true });
 }
 
-function buildLocalCurriculum(): ChapterItem[] {
+function buildLocalCurriculum(ALL_SEED_CHAPTERS: SeedChapter[]): ChapterItem[] {
   let exIdCounter = 1;
   return ALL_SEED_CHAPTERS.map((ch, idx) => {
     const chapterId = idx + 1;
@@ -117,7 +116,6 @@ function buildLocalCurriculum(): ChapterItem[] {
 const PlatformShell: React.FC = () => {
   const { dict, lang, t } = useI18n();
   const translateText = useMemo(() => makeTextTranslator(dict, lang), [dict, lang]);
-  const ALL_SEED_ROOMS = translateDeep(RAW_SEED_ROOMS, dict);
   const {
     firebaseUser,
     profile,
@@ -141,6 +139,8 @@ const PlatformShell: React.FC = () => {
   // Adresse d'arrivée (lien partagé, favori, rechargement) : fixe la section, la matière, la classe et le chapitre
   const [initialRoute] = useState<RouteState>(() => parsePath(window.location.pathname) ?? { section: 'curriculum' });
   const pendingChapterSlugRef = useRef<string | null>(initialRoute.chapterSlug ?? null);
+  // Première adresse : titre déjà posé par le serveur dans le HTML, inutile de charger seoPages au démarrage
+  const titleFromServerRef = useRef(true);
   const urlPinnedGradeRef = useRef<boolean>(Boolean(initialRoute.grade));
   const [activeSection, setActiveSection] = useState<AppSection>(initialRoute.section);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -300,7 +300,11 @@ const PlatformShell: React.FC = () => {
         if (!mounted) return;
         // Hébergement statique détecté : programme complet en local + synchronisation Supabase si configurée
         setBackendAvailable(false);
-        setChapters(translateDeep(buildLocalCurriculum(), dict));
+        // Chapitres locaux chargés seulement ici (≈ 145 Ko gzip) : inutiles quand l'API répond
+        const seed = await import('./db/curriculumData.ts');
+        if (!mounted) return;
+        const ALL_SEED_ROOMS = translateDeep(seed.ALL_SEED_ROOMS, dict);
+        setChapters(translateDeep(buildLocalCurriculum(seed.ALL_SEED_CHAPTERS), dict));
 
         if (isSupabaseConfigured) {
           try {
@@ -547,8 +551,14 @@ const PlatformShell: React.FC = () => {
         : { section: activeSection };
     const path = toPath(target);
     // Titre de l'onglet = celui envoyé par le serveur pour cette adresse (audit 5.3)
-    const seoTitle = seoForPath(path, (s) => translateText(s) ?? s)?.title;
-    if (seoTitle) document.title = seoTitle;
+    // seoPages lit tous les chapitres : chargé à part pour ne pas alourdir le démarrage
+    if (titleFromServerRef.current) titleFromServerRef.current = false;
+    else import('./lib/seoPages.ts')
+      .then(({ seoForPath }) => {
+        const seoTitle = seoForPath(path, (s) => translateText(s) ?? s)?.title;
+        if (seoTitle) document.title = seoTitle;
+      })
+      .catch(() => {});
     if (path === window.location.pathname) return;
     const current = parsePath(window.location.pathname);
     const isNewPage = current?.section !== target.section || (current?.chapterSlug ?? null) !== (target.chapterSlug ?? null);

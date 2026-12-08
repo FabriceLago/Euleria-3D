@@ -9,7 +9,7 @@ import {
   Trophy,
   Users,
 } from 'lucide-react';
-import { GRADE_LEVELS, SUBJECTS } from '../db/curriculumData.ts';
+import { GRADE_LEVELS, SUBJECTS } from '../db/levels.ts';
 import type {
   AccentColor,
   DuelLobbyItem,

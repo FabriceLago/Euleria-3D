@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowRight, Atom, Calculator, Dna, Feather, Landmark, Languages } from 'lucide-react';
-import { GRADE_LEVELS, SUBJECTS } from '../db/curriculumData.ts';
+import { GRADE_LEVELS, SUBJECTS } from '../db/levels.ts';
 import type { AccentColor, ChapterItem, GradeLevel, SubjectId, ThemeMode } from '../types/learning.ts';
 import { Viewport3D } from './Viewport3D.tsx';
 import type { MissionResult } from '../missions/types.ts';

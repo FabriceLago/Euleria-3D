@@ -1,18 +1,5 @@
 import type { SeedBadge, SeedChapter, SeedRoom } from './curriculumData.ts';
 
-export const HG_GRADE_FOCUS: Record<
-  '6e' | '5e' | '4e' | '3e' | '2nde' | '1ere' | 'terminale',
-  string
-> = {
-  '6e': 'Premiers États & écriture, cités grecques & Rome antique, habiter les métropoles et espaces ruraux',
-  '5e': 'Moyen Âge, Grandes Découvertes, Renaissance, croissance démographique et ressources mondiales',
-  '4e': 'Lumières & Révolution française (1789), Révolution industrielle et mondialisation maritime',
-  '3e': 'Guerres mondiales, régimes totalitaires, Guerre froide, France et Union européenne (Brevet)',
-  '2nde': 'Ouverture atlantique, humanisme, État monarchique, transitions démographiques et risques',
-  '1ere': 'Républiques françaises (1848–1914), métropolisation, espaces productifs et mobilités mondiales',
-  terminale: 'Crises & totalitarismes, monde bipolaire puis multipolaire, mers, océans et mondialisation (Bac)',
-};
-
 export const HG_CHAPTERS: SeedChapter[] = [
   // ===================== 6e =====================
   {
