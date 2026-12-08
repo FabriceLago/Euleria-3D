@@ -20,6 +20,8 @@ import { makeTextTranslator } from '../i18n/core.ts';
 
 interface MathViewport3DProps {
   preset: string;
+  /** Filtre les missions réservées à certains chapitres d'une scène partagée */
+  chapterSlug?: string;
   chapterTitle: string;
   defaultParams: Record<string, number>;
   themeMode: ThemeMode;
@@ -41,6 +43,7 @@ const ACCENT_HEX_MAP: Record<AccentColor, string> = {
 
 export const MathViewport3D: React.FC<MathViewport3DProps> = ({
   preset,
+  chapterSlug,
   chapterTitle,
   defaultParams,
   themeMode,
@@ -162,7 +165,7 @@ export const MathViewport3D: React.FC<MathViewport3DProps> = ({
   };
 
   // ---- Missions 3D ----
-  const missions = useMemo(() => getMissionsForPreset(preset), [preset]);
+  const missions = useMemo(() => getMissionsForPreset(preset, chapterSlug), [preset, chapterSlug]);
   const [missionsOpen, setMissionsOpen] = useState(false);
   const [active, setActive] = useState<MissionDef | null>(null);
   const [run, setRun] = useState<RunState | null>(null);
@@ -399,7 +402,7 @@ export const MathViewport3D: React.FC<MathViewport3DProps> = ({
   useEffect(() => {
     stopMission();
     setMissionsOpen(false);
-  }, [preset, stopMission]);
+  }, [preset, chapterSlug, stopMission]);
 
   const timeLeftS =
     active?.timeLimitS && run && run.phase !== 'intro'

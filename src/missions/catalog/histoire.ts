@@ -221,9 +221,12 @@ const ENLARGEMENTS: Array<[number, number]> = [
   [28, 2013],
 ];
 
+// La scène géopolitique sert aussi aux chapitres Seconde Guerre mondiale (3ᵉ) et monde multipolaire (Tle)
+const UE_CHAPTER = ['hg-3e-france-union-europeenne-territoires'];
+
 const geopolitiqueMissions: MissionDef[] = [
   {
-    id: 'ue-1', preset: 'hg_geopolitics_3d', level: 1, kind: 'adjust',
+    id: 'ue-1', preset: 'hg_geopolitics_3d', chapters: UE_CHAPTER, level: 1, kind: 'adjust',
     prompt: 'Règle le nombre d’États membres de l’Union européenne aujourd’hui',
     hint: 'Depuis le départ du Royaume-Uni en 2020, l’UE compte 27 États membres.',
     start: { a: 6, b: 2025, c: 2 }, solution: { a: 27 },
@@ -231,7 +234,7 @@ const geopolitiqueMissions: MissionDef[] = [
     goal: (p) => r(p.c) === 2 && r(p.a) === 27,
   },
   {
-    id: 'ue-2', preset: 'hg_geopolitics_3d', level: 2, kind: 'adjust',
+    id: 'ue-2', preset: 'hg_geopolitics_3d', chapters: UE_CHAPTER, level: 2, kind: 'adjust',
     prompt: 'Reviens au traité de Rome : l’année et le nombre d’États fondateurs',
     hint: 'Le traité de Rome (1957) crée la CEE avec 6 États fondateurs.',
     start: { a: 27, b: 2025, c: 2 }, solution: { a: 6, b: 1957 },
@@ -239,7 +242,7 @@ const geopolitiqueMissions: MissionDef[] = [
     goal: (p) => r(p.a) === 6 && r(p.b) === 1957,
   },
   {
-    id: 'ue-3', preset: 'hg_geopolitics_3d', level: 3, kind: 'adjust',
+    id: 'ue-3', preset: 'hg_geopolitics_3d', chapters: UE_CHAPTER, level: 3, kind: 'adjust',
     prompt: 'Élargissements chrono',
     hint: '1973, 1986, 1995, 2004, 2013 : les grandes étapes de l’élargissement.',
     start: { a: 6, b: 1960, c: 2 },

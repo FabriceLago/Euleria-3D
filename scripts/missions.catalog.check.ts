@@ -4,6 +4,7 @@ import assert from 'node:assert';
 import { getParamMetadataForPreset } from '../src/three/MathSceneEngine.ts';
 import { ALL_MISSIONS, findMission, getMissionsForPreset } from '../src/missions/catalog/index.ts';
 import type { MissionDef, MissionParams, MissionRound } from '../src/missions/types.ts';
+import { ALL_SEED_CHAPTERS } from '../src/db/curriculumData.ts';
 
 const seeded = (seed: number) => {
   let s = seed;
@@ -27,9 +28,18 @@ const PILOTS = [
   'hg_monument_3d', 'hg_city_urban_3d', 'hg_globe_routes_3d', 'hg_demography_3d', 'hg_industry_3d', 'hg_geopolitics_3d',
 ];
 for (const preset of PILOTS) {
-  const ms = getMissionsForPreset(preset);
+  const slug = ALL_MISSIONS.find((m) => m.preset === preset && m.chapters)?.chapters?.[0];
+  const ms = getMissionsForPreset(preset, slug);
   assert.deepEqual(ms.map((m) => m.level), [1, 2, 3], `${preset} : 3 niveaux attendus`);
 }
+// Missions réservées à des chapitres : chaque slug existe et partage la scène
+for (const m of ALL_MISSIONS) {
+  for (const slug of m.chapters ?? []) {
+    const ch = ALL_SEED_CHAPTERS.find((c) => c.slug === slug);
+    assert.equal(ch?.scenePreset, m.preset, `${m.id} : chapitre ${slug} introuvable ou d'une autre scène`);
+  }
+}
+assert.equal(getMissionsForPreset('hg_geopolitics_3d', 'hg-3e-seconde-guerre-guerre-froide').length, 0, 'UE hors chapitre UE');
 assert.equal(new Set(ALL_MISSIONS.map((m) => m.id)).size, ALL_MISSIONS.length, 'ids uniques');
 assert.equal(findMission('fractions-1')?.preset, 'fractions_3d');
 assert.equal(findMission('inconnue'), null);

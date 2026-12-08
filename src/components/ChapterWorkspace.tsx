@@ -523,6 +523,7 @@ export const ChapterWorkspace: React.FC<ChapterWorkspaceProps> = ({
             onMissionFailed={(r) => onMissionFailed?.(r, activeChapter)}
             missionXpEnabled={missionXpEnabled}
             preset={activeChapter.scenePreset}
+            chapterSlug={activeChapter.slug}
             chapterTitle={activeChapter.title}
             defaultParams={activeChapter.defaultParams}
             themeMode={themeMode}
