@@ -19,9 +19,17 @@ export function detectLang(): Lang {
   return 'fr';
 }
 
+/** Textes d'interface, chargés avant le premier rendu. */
 export async function loadDict(lang: Lang): Promise<Dict> {
-  if (lang === 'en') return (await import('./locales/en.json')).default as Dict;
-  if (lang === 'nl') return (await import('./locales/nl.json')).default as Dict;
+  if (lang === 'en') return (await import('virtual:dict-en-ui')).default;
+  if (lang === 'nl') return (await import('virtual:dict-nl-ui')).default;
+  return {};
+}
+
+/** Contenu des cours (≈ 2/3 du dictionnaire), chargé après le premier rendu. */
+export async function loadCourseDict(lang: Lang): Promise<Dict> {
+  if (lang === 'en') return (await import('virtual:dict-en-cours')).default;
+  if (lang === 'nl') return (await import('virtual:dict-nl-cours')).default;
   return {};
 }
 

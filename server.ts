@@ -1897,7 +1897,7 @@ async function startServer() {
     // Dictionnaire EN/NL du build (assets/nl-<hash>.js) : préchargé dès le HTML au lieu d'attendre le démarrage de l'app
     let dictFiles: string[] | null = null;
     const dictFile = (lang: Lang) =>
-      (dictFiles ??= fs.readdirSync(path.join(DIST_DIR, 'assets'))).find((f) => new RegExp(`^${lang}-[\\w-]{8}\\.js$`).test(f));
+      (dictFiles ??= fs.readdirSync(path.join(DIST_DIR, 'assets'))).find((f) => new RegExp(`^_dict-${lang}-ui-[\\w-]{8}\\.js$`).test(f)); // partie interface (vite.config.ts)
     // Plan du site pour les moteurs de recherche (audit 5.2) : accueil, matières/classes, 126 chapitres, pages légales
     app.get('/sitemap.xml', (req, res) => {
       res.type('application/xml').send(renderSitemap(siteOrigin(req)));
