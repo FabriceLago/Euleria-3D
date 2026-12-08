@@ -67,7 +67,7 @@ import type { ChapterItem, GradeLevel, SubjectId } from './src/types/learning.ts
 import { validateMissionCompletion } from './src/missions/serverValidation.ts';
 import { guestImportXp } from './src/lib/guestProgress.ts';
 import { pingDb } from './src/db/index.ts';
-import { parseLang, reverseDict, translateDeep, type Dict, type Lang } from './src/i18n/core.ts';
+import { parseLang, requestLang, reverseDict, translateDeep, type Dict, type Lang } from './src/i18n/core.ts';
 import enDict from './src/i18n/locales/en.json' with { type: 'json' };
 import nlDict from './src/i18n/locales/nl.json' with { type: 'json' };
 
@@ -1894,6 +1894,10 @@ async function startServer() {
     // Adresse publique du site : le futur domaine dès qu'il est déclaré, sinon celui de la requête
     const siteOrigin = (req: express.Request) => (CANONICAL_HOST ? `https://${CANONICAL_HOST}` : `${req.protocol}://${req.get('host')}`);
     let appTemplate: string | null = null; // index.html du build, lu une fois
+    // Dictionnaire EN/NL du build (assets/nl-<hash>.js) : préchargé dès le HTML au lieu d'attendre le démarrage de l'app
+    let dictFiles: string[] | null = null;
+    const dictFile = (lang: Lang) =>
+      (dictFiles ??= fs.readdirSync(path.join(DIST_DIR, 'assets'))).find((f) => new RegExp(`^${lang}-[\\w-]{8}\\.js$`).test(f));
     // Plan du site pour les moteurs de recherche (audit 5.2) : accueil, matières/classes, 126 chapitres, pages légales
     app.get('/sitemap.xml', (req, res) => {
       res.type('application/xml').send(renderSitemap(siteOrigin(req)));
@@ -1904,7 +1908,11 @@ async function startServer() {
       const page = seoForPath(req.path);
       if (!page || page.status === 404) return res.status(404).sendFile(path.join(DIST_DIR, '404.html'));
       appTemplate ??= fs.readFileSync(path.join(DIST_DIR, 'index.html'), 'utf8');
-      res.type('html').send(renderAppHtml(appTemplate, page, siteOrigin(req)));
+      let html = renderAppHtml(appTemplate, page, siteOrigin(req));
+      const lang = requestLang(req.query.lang, req.get('cookie'), req.get('accept-language'));
+      const dict = lang === 'fr' ? undefined : dictFile(lang);
+      if (dict) html = html.replace('</head>', `<link rel="modulepreload" href="/assets/${dict}" />\n</head>`);
+      res.vary('Accept-Language').vary('Cookie').type('html').send(html);
     });
     app.use((_req, res) => {
       res.status(404).sendFile(path.join(DIST_DIR, '404.html'));

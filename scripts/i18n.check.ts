@@ -1,6 +1,6 @@
 // Vérification minimale de la chaîne i18n : npx tsx scripts/i18n.check.ts
 import assert from 'node:assert';
-import { format, makeTextTranslator, reverseDict, translateDeep } from '../src/i18n/core.ts';
+import { format, makeTextTranslator, requestLang, reverseDict, translateDeep } from '../src/i18n/core.ts';
 import enDict from '../src/i18n/locales/en.json' with { type: 'json' };
 import nlDict from '../src/i18n/locales/nl.json' with { type: 'json' };
 import { evaluateExerciseAnswer } from '../src/services/predictionEngine.ts';
@@ -45,4 +45,10 @@ for (const [lang, d] of Object.entries({ en: enDict, nl: nlDict }) as [string, R
     const v = (s: string) => (s.match(/\{\w+\}/g) || []).sort().join();
     assert.equal(v(t), v(fr), `${lang} : variables différentes pour « ${fr} »`);
   }
+// Langue de la page côté serveur (préchargement du dictionnaire) : ?lang= > cookie > navigateur > français
+assert.equal(requestLang('nl', 'euleria.lang=en', 'fr-FR'), 'nl');
+assert.equal(requestLang(undefined, 'theme=dark; euleria.lang=en', 'nl-NL,nl;q=0.9'), 'en');
+assert.equal(requestLang(undefined, '', 'de-DE,nl;q=0.8,en;q=0.5'), 'nl');
+assert.equal(requestLang(undefined, 'xeuleria.lang=nl', 'de-DE'), 'fr');
+assert.equal(requestLang(['nl'], '', ''), 'fr');
 console.log('i18n OK');

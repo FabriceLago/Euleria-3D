@@ -12,6 +12,18 @@ export function parseLang(value: unknown): Lang {
   return value === 'en' || value === 'nl' ? value : 'fr';
 }
 
+/** Langue d'une page côté serveur, dans l'ordre du client : ?lang=, puis choix mémorisé (cookie euleria.lang), puis navigateur. */
+export function requestLang(query: unknown, cookie = '', acceptLanguage = ''): Lang {
+  if (typeof query === 'string' && query) return parseLang(query);
+  const saved = /(?:^|;\s*)euleria\.lang=(\w+)/.exec(cookie);
+  if (saved) return parseLang(saved[1]);
+  for (const tag of acceptLanguage.split(',')) {
+    const base = tag.trim().slice(0, 2).toLowerCase();
+    if (base === 'fr' || base === 'en' || base === 'nl') return base;
+  }
+  return 'fr';
+}
+
 // Champs techniques ou saisis par les élèves : jamais traduits (identifiants, enums comparés dans le code)
 export const SKIP_KEYS = new Set([
   'id', 'slug', 'subject', 'subjects', 'gradeLevel', 'scenePreset', 'exerciseType', 'status',

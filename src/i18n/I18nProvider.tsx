@@ -25,8 +25,14 @@ export async function loadDict(lang: Lang): Promise<Dict> {
   return {};
 }
 
+/** Copie du choix pour le serveur, qui précharge le bon dictionnaire dès le HTML (server.ts, requestLang). */
+export function rememberLangCookie(lang: Lang) {
+  document.cookie = `${STORAGE_KEY}=${lang}; path=/; max-age=31536000; SameSite=Lax`;
+}
+
 /** Changer de langue recharge la page : le contenu des cours est re-téléchargé dans la bonne langue. */
 export function setLang(lang: Lang) {
+  rememberLangCookie(lang);
   const url = new URL(window.location.href);
   url.searchParams.delete('lang');
   try {
