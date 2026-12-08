@@ -204,6 +204,14 @@ export const ChapterWorkspace: React.FC<ChapterWorkspaceProps> = ({
     [activeExercise]
   );
 
+  // Correction locale (sans compte ou hors ligne) : corrigés téléchargés dès que l'élève commence à répondre,
+  // pour que « Valider » n'attende pas les 140 Ko de chapitres
+  const needsLocalCorrection = !backendAvailable || !isAuthenticated;
+  const startedAnswering = answerInput.trim() !== '';
+  useEffect(() => {
+    if (needsLocalCorrection && startedAnswering) void import('../db/curriculumData.ts').catch(() => undefined);
+  }, [needsLocalCorrection, startedAnswering]);
+
   const handleSubmitAnswer = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!activeExercise || !activeChapter || !answerInput.trim() || submitting || signingIn) return;
@@ -215,7 +223,16 @@ export const ChapterWorkspace: React.FC<ChapterWorkspaceProps> = ({
     // Correction dans le navigateur : sans compte (le contenu reste utilisable sans compte, moins de 15 ans compris)
     // ou serveur injoignable. Seule la sauvegarde sur le serveur demande un compte.
     if (!backendAvailable || !isAuthenticated) {
-      const seedChap = (await import('../db/curriculumData.ts')).ALL_SEED_CHAPTERS.find((c) => c.slug === activeChapter.slug);
+      let seedChapters;
+      try {
+        seedChapters = (await import('../db/curriculumData.ts')).ALL_SEED_CHAPTERS;
+      } catch {
+        // Corrigés pas encore téléchargés et réseau coupé : on débloque le bouton au lieu de rester « en cours »
+        setSubmitError('Erreur réseau.');
+        setSubmitting(false);
+        return;
+      }
+      const seedChap = seedChapters.find((c) => c.slug === activeChapter.slug);
       const seedEx = seedChap?.exercises.find((ex) => ex.orderIndex === activeExercise.orderIndex);
       if (seedEx) {
         const isCorrect = evaluateExerciseAnswer(
