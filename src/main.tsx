@@ -26,11 +26,20 @@ loadDict(lang)
         <App />
       </I18nProvider>
     );
-    if (retranslate)
-      loadCourseDict(lang)
-        .then((cours) => {
-          Object.assign(dict, cours); // même objet : les lectures suivantes de dict (t, translateDeep) le voient
-          retranslate();
-        })
-        .catch(() => {});
+    if (retranslate) {
+      // Après la liste des chapitres (App.tsx) : sur réseau lent, les deux téléchargements se partageaient la connexion
+      let started = false;
+      const loadCours = () => {
+        if (started) return;
+        started = true;
+        loadCourseDict(lang)
+          .then((cours) => {
+            Object.assign(dict, cours); // même objet : les lectures suivantes de dict (t, translateDeep) le voient
+            retranslate();
+          })
+          .catch(() => {});
+      };
+      window.addEventListener('euleria:curriculum', loadCours, { once: true });
+      setTimeout(loadCours, 15000); // filet si le signal ne vient jamais
+    }
   });

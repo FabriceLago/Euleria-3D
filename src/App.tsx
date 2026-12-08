@@ -351,6 +351,8 @@ const PlatformShell: React.FC = () => {
         }
       } finally {
         if (mounted) setLoadingCurriculum(false);
+        // main.tsx attend ce signal pour télécharger la partie « cours » du dictionnaire sans gêner ce chargement
+        window.dispatchEvent(new Event('euleria:curriculum'));
       }
     }
     loadInitialData();
