@@ -1,18 +1,5 @@
 import type { SeedBadge, SeedChapter, SeedRoom } from './curriculumData.ts';
 
-export const ENGLISH_GRADE_FOCUS: Record<
-  '6e' | '5e' | '4e' | '3e' | '2nde' | '1ere' | 'terminale',
-  string
-> = {
-  '6e': 'To be / have got, présent simple, routine quotidienne et WH-questions (A1)',
-  '5e': 'Present Simple vs BE + V-ing, prétérit irrégulier et culture britannique (A1→A2)',
-  '4e': 'Comparatifs, modaux (can, must, should) et découverte des États-Unis (A2)',
-  '3e': 'Present Perfect (for/since), voix passive et futur (Brevet A2→B1)',
-  '2nde': 'Conditionnels (If-clauses), discours indirect et enjeux écologiques (B1)',
-  '1ere': 'Identités et échanges, linking words, Past Perfect et essai (B1→B2)',
-  terminale: 'Innovations scientifiques, citoyenneté numérique et synthèse B2 (Bac)',
-};
-
 export const ENGLISH_CHAPTERS: SeedChapter[] = [
   // ==================== 6e ====================
   {

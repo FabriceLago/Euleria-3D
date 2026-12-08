@@ -15,7 +15,6 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import {
-  ALL_SEED_CHAPTERS,
   ENGLISH_GRADE_FOCUS,
   FRENCH_GRADE_FOCUS,
   GRADE_LEVELS,
@@ -23,7 +22,7 @@ import {
   PHYSICS_GRADE_FOCUS,
   SUBJECTS,
   SVT_GRADE_FOCUS,
-} from '../db/curriculumData.ts';
+} from '../db/levels.ts';
 import { isPlainLeftClick, parsePath, toPath } from '../lib/routes.ts';
 import {
   computeRealTimePrediction,
@@ -216,7 +215,7 @@ export const ChapterWorkspace: React.FC<ChapterWorkspaceProps> = ({
     // Correction dans le navigateur : sans compte (le contenu reste utilisable sans compte, moins de 15 ans compris)
     // ou serveur injoignable. Seule la sauvegarde sur le serveur demande un compte.
     if (!backendAvailable || !isAuthenticated) {
-      const seedChap = ALL_SEED_CHAPTERS.find((c) => c.slug === activeChapter.slug);
+      const seedChap = (await import('../db/curriculumData.ts')).ALL_SEED_CHAPTERS.find((c) => c.slug === activeChapter.slug);
       const seedEx = seedChap?.exercises.find((ex) => ex.orderIndex === activeExercise.orderIndex);
       if (seedEx) {
         const isCorrect = evaluateExerciseAnswer(

@@ -211,6 +211,13 @@ export default defineConfig(({mode}) => {
                 test: /node_modules\/@supabase/,
               },
               {
+                // Listes des menus, sorties de curriculum-data (sinon le groupe ci-dessous les aspire et
+                // le démarrage télécharge tous les chapitres)
+                name: 'levels',
+                test: /src\/db\/levels\.ts/,
+                priority: 1,
+              },
+              {
                 name: 'curriculum-data',
                 test: /src\/db\/(curriculumData|physicsChemistryData|svtData|historyGeographyData|frenchPhilosophyData|englishLv1Data)/,
               },

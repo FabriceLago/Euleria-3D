@@ -20,7 +20,7 @@ import {
   Trophy,
   XCircle,
 } from 'lucide-react';
-import { ALL_SEED_CHAPTERS, GRADE_LEVELS, SUBJECTS } from '../db/curriculumData.ts';
+import { GRADE_LEVELS, SUBJECTS } from '../db/levels.ts';
 import {
   evaluateDynamicQuestionAnswer,
   generateDynamicQuiz,
@@ -282,6 +282,7 @@ export const DynamicQuizView: React.FC<DynamicQuizViewProps> = ({
         setLocalAnswerKey([]);
       } else {
         // Mode autonome local (hébergement statique)
+        const ALL_SEED_CHAPTERS = (await import('../db/curriculumData.ts')).ALL_SEED_CHAPTERS;
         const exMap = new Map<number, SeedChapterExerciseRef[]>();
         for (const ch of selectedChapters) {
           const seed = ALL_SEED_CHAPTERS.find((s) => s.slug === ch.slug);

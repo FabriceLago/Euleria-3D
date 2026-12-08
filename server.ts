@@ -21,7 +21,7 @@ import {
 } from './src/db/users.ts';
 import { hasMinimumAge, MIN_ACCOUNT_AGE } from './src/db/age.ts';
 import { APP_ROUTE_PATTERN } from './src/lib/routes.ts';
-import { renderAppHtml, renderSitemap, seoForPath } from './src/lib/seoPages.ts';
+import { escapeHtml, renderAppHtml, renderSitemap, seoForPath } from './src/lib/seoPages.ts';
 import {
   assertValidChapterCardKey,
   awardDynamicQuizXp,
@@ -67,7 +67,7 @@ import type { ChapterItem, GradeLevel, SubjectId } from './src/types/learning.ts
 import { validateMissionCompletion } from './src/missions/serverValidation.ts';
 import { guestImportXp } from './src/lib/guestProgress.ts';
 import { pingDb } from './src/db/index.ts';
-import { parseLang, requestLang, reverseDict, translateDeep, type Dict, type Lang } from './src/i18n/core.ts';
+import { makeTextTranslator, parseLang, requestLang, reverseDict, translateDeep, type Dict, type Lang } from './src/i18n/core.ts';
 import enDict from './src/i18n/locales/en.json' with { type: 'json' };
 import nlDict from './src/i18n/locales/nl.json' with { type: 'json' };
 
@@ -1896,6 +1896,7 @@ async function startServer() {
     let appTemplate: string | null = null; // index.html du build, lu une fois
     // Dictionnaire EN/NL du build (assets/nl-<hash>.js) : préchargé dès le HTML au lieu d'attendre le démarrage de l'app
     let dictFiles: string[] | null = null;
+    const titleTranslators: Partial<Record<Lang, (text: string) => string | null>> = {};
     const dictFile = (lang: Lang) =>
       (dictFiles ??= fs.readdirSync(path.join(DIST_DIR, 'assets'))).find((f) => new RegExp(`^_dict-${lang}-ui-[\\w-]{8}\\.js$`).test(f)); // partie interface (vite.config.ts)
     // Plan du site pour les moteurs de recherche (audit 5.2) : accueil, matières/classes, 126 chapitres, pages légales
@@ -1912,6 +1913,12 @@ async function startServer() {
       const lang = requestLang(req.query.lang, req.get('cookie'), req.get('accept-language'));
       const dict = lang === 'fr' ? undefined : dictFile(lang);
       if (dict) html = html.replace('</head>', `<link rel="modulepreload" href="/assets/${dict}" />\n</head>`);
+      if (lang !== 'fr') {
+        // Titre d'onglet déjà traduit : l'appli ne recharge pas seoPages (et tous les chapitres) au démarrage
+        const tr = (titleTranslators[lang] ??= makeTextTranslator(DICTS[lang], lang));
+        const title = seoForPath(req.path, (s) => tr(s) ?? s)?.title;
+        if (title) html = html.replace(/<title>[\s\S]*?<\/title>/, () => `<title>${escapeHtml(title)}</title>`);
+      }
       res.vary('Accept-Language').vary('Cookie').type('html').send(html);
     });
     app.use((_req, res) => {

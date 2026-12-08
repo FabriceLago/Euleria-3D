@@ -14,7 +14,6 @@ import {
   Send,
   XCircle,
 } from 'lucide-react';
-import { ALL_SEED_CHAPTERS } from '../db/curriculumData.ts';
 import {
   buildMockExamQuestions,
   getExamPresetBySlug,
@@ -326,6 +325,7 @@ export const MockExamView: React.FC<MockExamViewProps> = ({
         startedAtRef.current = Date.now();
         setPhase('active');
       } else {
+        const ALL_SEED_CHAPTERS = (await import('../db/curriculumData.ts')).ALL_SEED_CHAPTERS;
         const exercisesMap = new Map<number, SeedChapterExerciseRef[]>();
         chapters.forEach((ch) => {
           const seed = ALL_SEED_CHAPTERS.find((s) => s.slug === ch.slug);

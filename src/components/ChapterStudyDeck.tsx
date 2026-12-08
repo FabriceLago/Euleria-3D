@@ -13,7 +13,7 @@ import {
   Printer,
   RotateCcw,
 } from 'lucide-react';
-import { ALL_SEED_CHAPTERS, SUBJECTS } from '../db/curriculumData.ts';
+import { SUBJECTS } from '../db/levels.ts';
 import {
   buildChapterFlashcards,
   buildChapterStudySheet,
@@ -77,11 +77,11 @@ const RATING_CONFIG: Array<{
   },
 ];
 
-function buildLocalDeck(chapter: ChapterItem): {
+async function buildLocalDeck(chapter: ChapterItem): Promise<{
   studySheet: ChapterStudySheet;
   flashcards: ChapterFlashcardItem[];
-} {
-  const seed = ALL_SEED_CHAPTERS.find((s) => s.slug === chapter.slug);
+}> {
+  const seed = (await import('../db/curriculumData.ts')).ALL_SEED_CHAPTERS.find((s) => s.slug === chapter.slug);
   const exercises = (seed?.exercises || []).map((ex) => ({
     orderIndex: ex.orderIndex,
     prompt: ex.prompt,
@@ -135,7 +135,7 @@ export const ChapterStudyDeck: React.FC<ChapterStudyDeckProps> = ({
 
     async function loadChapterDeck() {
       if (!backendAvailable) {
-        const local = buildLocalDeck(chapter);
+        const local = await buildLocalDeck(chapter);
         if (mounted) {
           setStudySheet(local.studySheet);
           setFlashcards(local.flashcards);
@@ -149,13 +149,13 @@ export const ChapterStudyDeck: React.FC<ChapterStudyDeckProps> = ({
         if (!res.ok) throw new Error('HTTP_ERROR');
         const data = await res.json();
         if (!mounted) return;
-        setStudySheet(data.studySheet || buildLocalDeck(chapter).studySheet);
-        setFlashcards(
-          Array.isArray(data.flashcards) ? data.flashcards : buildLocalDeck(chapter).flashcards
-        );
-      } catch {
+        const local = data.studySheet && Array.isArray(data.flashcards) ? null : await buildLocalDeck(chapter);
         if (!mounted) return;
-        const local = buildLocalDeck(chapter);
+        setStudySheet(data.studySheet || local!.studySheet);
+        setFlashcards(Array.isArray(data.flashcards) ? data.flashcards : local!.flashcards);
+      } catch {
+        const local = await buildLocalDeck(chapter);
+        if (!mounted) return;
         setStudySheet(local.studySheet);
         setFlashcards(local.flashcards);
       } finally {

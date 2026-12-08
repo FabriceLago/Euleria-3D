@@ -8,7 +8,7 @@ import {
   RotateCcw,
   XCircle,
 } from 'lucide-react';
-import { ALL_SEED_CHAPTERS, SUBJECTS } from '../db/curriculumData.ts';
+import { SUBJECTS } from '../db/levels.ts';
 import { evaluateExerciseAnswer } from '../services/predictionEngine.ts';
 import type {
   AccentColor,
@@ -189,7 +189,7 @@ export const MistakesNotebookView: React.FC<MistakesNotebookViewProps> = ({
       let tolerance = 0.05;
       if (!expected) {
         const ch = chapterMap.get(activeDrillItem.chapterId);
-        const seedCh = ch ? ALL_SEED_CHAPTERS.find((s) => s.slug === ch.slug) : null;
+        const seedCh = ch ? (await import('../db/curriculumData.ts')).ALL_SEED_CHAPTERS.find((s) => s.slug === ch.slug) : null;
         const seedEx = seedCh?.exercises.find((ex) => ex.prompt === activeDrillItem.prompt);
         if (seedEx) {
           expected = seedEx.correctAnswer;
