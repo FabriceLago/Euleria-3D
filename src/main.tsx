@@ -2,7 +2,7 @@ import {createRoot} from 'react-dom/client';
 import App from './App.tsx';
 import './index.css';
 import { parseLang } from './i18n/core.ts';
-import { detectLang, I18nProvider, loadDict, rememberLangCookie } from './i18n/I18nProvider.tsx';
+import { detectLang, I18nProvider, loadCourseDict, loadDict, rememberLangCookie } from './i18n/I18nProvider.tsx';
 import { setApiLang } from './lib/api.ts';
 import { startDomTranslation } from './i18n/domTranslate.ts';
 
@@ -13,15 +13,24 @@ setApiLang(lang);
 // Un lien ?lang= partagé ne remplace pas le choix mémorisé
 if (!urlLang) rememberLangCookie(lang);
 
-// Le dictionnaire est chargé avant le premier rendu : pas de flash de texte français
+// Textes d'interface chargés avant le premier rendu : pas de flash de français sur les menus.
+// Le contenu des cours (servi déjà traduit par l'API) suit en arrière-plan, pour les écrans construits en local.
 loadDict(lang)
   .catch(() => ({}))
-  .then((dict) => {
+  .then((ui) => {
+    const dict = { ...ui };
     // Interface entière (textes en dur des composants) traduite à l'affichage
-    if (lang !== 'fr') startDomTranslation(dict, lang);
+    const retranslate = lang !== 'fr' ? startDomTranslation(dict, lang) : undefined;
     createRoot(document.getElementById('root')!).render(
       <I18nProvider lang={lang} dict={dict}>
         <App />
       </I18nProvider>
     );
+    if (retranslate)
+      loadCourseDict(lang)
+        .then((cours) => {
+          Object.assign(dict, cours); // même objet : les lectures suivantes de dict (t, translateDeep) le voient
+          retranslate();
+        })
+        .catch(() => {});
   });

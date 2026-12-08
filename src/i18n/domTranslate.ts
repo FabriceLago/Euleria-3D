@@ -9,8 +9,8 @@ const SKIP_TAGS = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'CODE', 'PRE', 'NOSCRI
  * Le MutationObserver s'exécute avant l'affichage : aucun flash de français.
  * Exclure une zone (messages saisis par les élèves…) : attribut translate="no".
  */
-export function startDomTranslation(dict: Dict, lang: Lang, root: Node = document.body) {
-  const translate = makeTextTranslator(dict, lang);
+export function startDomTranslation(dict: Dict, lang: Lang, root: Node = document.body): () => void {
+  let translate = makeTextTranslator(dict, lang);
   const skip = (el: Element | null) =>
     !el || SKIP_TAGS.has(el.tagName) || !!el.closest('[translate="no"],[contenteditable="true"]');
 
@@ -42,6 +42,11 @@ export function startDomTranslation(dict: Dict, lang: Lang, root: Node = documen
     }
   };
 
+  const translateTitle = () => {
+    const title = translate(document.title);
+    if (title) document.title = title;
+  };
+
   doTree(root);
   new MutationObserver((records) => {
     for (const r of records) {
@@ -52,6 +57,12 @@ export function startDomTranslation(dict: Dict, lang: Lang, root: Node = documen
   }).observe(root, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS });
 
   // Libellé hors DOM : titre de l'onglet
-  const title = translate(document.title);
-  if (title) document.title = title;
+  translateTitle();
+
+  // Dictionnaire complété (contenu des cours arrivé après l'affichage) : on repasse sur toute la page
+  return () => {
+    translate = makeTextTranslator(dict, lang);
+    doTree(root);
+    translateTitle();
+  };
 }

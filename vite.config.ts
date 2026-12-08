@@ -2,9 +2,28 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
-import {defineConfig, loadEnv} from 'vite';
+import {defineConfig, loadEnv, type Plugin} from 'vite';
 import {VitePWA} from 'vite-plugin-pwa';
 import {APP_ROUTE_PATTERN} from './src/lib/routes.ts';
+import {dictSplitInputs, splitDict} from './scripts/dictSplit.ts';
+
+/** virtual:dict-nl-ui / virtual:dict-nl-cours : dictionnaire coupé en interface (avant l'affichage) et cours (après). */
+function splitDictionaries(): Plugin {
+  const parts = new Map<string, ReturnType<typeof splitDict>>();
+  return {
+    name: 'split-dictionaries',
+    resolveId: (id) => (/^virtual:dict-(en|nl)-(ui|cours)$/.test(id) ? `\0${id.slice(8)}` : undefined),
+    load(id) {
+      const m = /^\0dict-(en|nl)-(ui|cours)$/.exec(id);
+      if (!m) return;
+      const lang = m[1] as 'en' | 'nl';
+      // ponytail: découpage calculé une fois par processus ; en dev, relancer après avoir modifié locales/*.json
+      if (!parts.has(lang)) parts.set(lang, splitDict(dictSplitInputs(import.meta.dirname, lang)));
+      const part = parts.get(lang)![m[2] as 'ui' | 'cours'];
+      return `export default JSON.parse(${JSON.stringify(JSON.stringify(part))});`;
+    },
+  };
+}
 
 /** Clé Supabase qui ne doit jamais partir dans le navigateur (elle contourne la RLS). */
 function isSupabaseSecretKey(key: string): boolean {
@@ -33,6 +52,7 @@ export default defineConfig(({mode}) => {
     plugins: [
       react(),
       tailwindcss(),
+      splitDictionaries(),
       VitePWA({
         // Nouvelle version : l'élève voit « Mise à jour disponible » et recharge quand il veut (audit 3.9)
         registerType: 'prompt',
