@@ -163,7 +163,8 @@ export const ChapterStudyDeck: React.FC<ChapterStudyDeckProps> = ({
       }
     }
 
-    loadChapterDeck();
+    // Secours local impossible (réseau coupé, chapitres pas en cache) : fiche vide plutôt qu'une erreur non gérée
+    loadChapterDeck().catch(() => undefined);
     return () => {
       mounted = false;
     };

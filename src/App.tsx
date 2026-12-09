@@ -72,6 +72,7 @@ if (typeof navigator !== 'undefined' && navigator.serviceWorker?.controller) {
       () => import('./components/Studio3DView.tsx'),
       () => import('./components/LeaderboardView.tsx'),
       () => import('./components/CollaborationView.tsx'),
+      () => import('./db/curriculumData.ts'), // corrigés locaux : correction sans compte hors ligne
     ] as Array<() => Promise<unknown>>).reduce<Promise<unknown>>(
       (prev, load) => prev.then(() => new Promise((r) => setTimeout(r, 1500))).then(load).catch(() => undefined),
       Promise.resolve()
@@ -301,7 +302,14 @@ const PlatformShell: React.FC = () => {
         // Hébergement statique détecté : programme complet en local + synchronisation Supabase si configurée
         setBackendAvailable(false);
         // Chapitres locaux chargés seulement ici (≈ 145 Ko gzip) : inutiles quand l'API répond
-        const seed = await import('./db/curriculumData.ts');
+        let seed: typeof import('./db/curriculumData.ts');
+        try {
+          seed = await import('./db/curriculumData.ts');
+        } catch {
+          // Ni serveur ni chapitres en cache : message au lieu d'un chargement sans fin
+          if (mounted) setLoadError(t('Impossible de charger le programme pédagogique.'));
+          return;
+        }
         if (!mounted) return;
         const ALL_SEED_ROOMS = translateDeep(seed.ALL_SEED_ROOMS, dict);
         setChapters(translateDeep(buildLocalCurriculum(seed.ALL_SEED_CHAPTERS), dict));
@@ -552,13 +560,15 @@ const PlatformShell: React.FC = () => {
     const path = toPath(target);
     // Titre de l'onglet = celui envoyé par le serveur pour cette adresse (audit 5.3)
     // seoPages lit tous les chapitres : chargé à part pour ne pas alourdir le démarrage
-    if (titleFromServerRef.current) titleFromServerRef.current = false;
-    else import('./lib/seoPages.ts')
-      .then(({ seoForPath }) => {
-        const seoTitle = seoForPath(path, (s) => translateText(s) ?? s)?.title;
-        if (seoTitle) document.title = seoTitle;
-      })
-      .catch(() => {});
+    const titleAlreadySet = titleFromServerRef.current && path === window.location.pathname;
+    titleFromServerRef.current = false;
+    if (!titleAlreadySet)
+      import('./lib/seoPages.ts')
+        .then(({ seoForPath }) => {
+          const seoTitle = seoForPath(path, (s) => translateText(s) ?? s)?.title;
+          if (seoTitle) document.title = seoTitle;
+        })
+        .catch(() => {});
     if (path === window.location.pathname) return;
     const current = parsePath(window.location.pathname);
     const isNewPage = current?.section !== target.section || (current?.chapterSlug ?? null) !== (target.chapterSlug ?? null);
